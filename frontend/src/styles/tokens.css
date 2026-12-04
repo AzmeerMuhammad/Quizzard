@@ -1,0 +1,46 @@
+:root {
+  /* Core Palette (solid values only — no gradients) */
+  --paper: #F6F1E7;
+  --surface: #FFFFFF;
+  --ink: #16161D;
+  --ink-soft: #5A5A66;
+  --primary: #2F5BFF;
+  --primary-ink: #FFFFFF;
+  --accent: #FF6B4A;
+  --sun: #FFC83D;
+  --mint: #2BB594;
+  --rose: #E5484D;
+  --lilac: #D9D3FF;
+  --peach: #FFD9CC;
+  --sky: #CFE0FF;
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Fluid Type Scale */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.84rem + 0.18vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  --text-xl: clamp(1.375rem, 1.2rem + 0.7vw, 1.625rem);
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.3vw, 2.25rem);
+  --text-hero: clamp(2.25rem, 1.65rem + 2.6vw, 3.65rem);
+
+  /* Neo-brutalist Geometry & Hard Offset Shadows */
+  --border-width: 2px;
+  --border-ink: 2px solid var(--ink);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 2px 2px 0 var(--ink);
+  --shadow-md: 4px 4px 0 var(--ink);
+  --shadow-lg: 6px 6px 0 var(--ink);
+
+  /* Motion */
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+

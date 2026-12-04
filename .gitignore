@@ -1,0 +1,29 @@
+# Project brief (excluded per user request)
+Quizzard.md
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Backend
+backend/.venv/
+backend/venv/
+backend/__pycache__/
+*.py[cod]
+*$py.class
+backend/staticfiles/
+backend/db.sqlite3
+backend/.pytest_cache/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

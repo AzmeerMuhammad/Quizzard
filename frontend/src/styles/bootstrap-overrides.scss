@@ -1,0 +1,46 @@
+// Customise Bootstrap 5 before importing so it never looks like default Bootstrap
+$body-bg: #F6F1E7;
+$body-color: #16161D;
+$font-family-sans-serif: 'DM Sans', system-ui, -apple-system, sans-serif;
+$headings-font-family: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+$headings-font-weight: 800;
+
+$primary: #2F5BFF;
+$secondary: #16161D;
+$success: #2BB594;
+$warning: #FFC83D;
+$danger: #E5484D;
+$info: #CFE0FF;
+$light: #FFFFFF;
+$dark: #16161D;
+
+$border-width: 2px;
+$border-color: #16161D;
+$border-radius: 12px;
+$border-radius-sm: 10px;
+$border-radius-lg: 16px;
+
+$input-bg: #FFFFFF;
+$input-border-color: #16161D;
+$input-border-width: 2px;
+$input-focus-border-color: #2F5BFF;
+$input-focus-box-shadow: 3px 3px 0 #16161D;
+$input-padding-y: 0.68rem;
+$input-padding-x: 0.95rem;
+
+$card-bg: #FFFFFF;
+$card-border-color: #16161D;
+$card-border-width: 2px;
+$card-border-radius: 16px;
+
+$btn-font-weight: 700;
+$btn-border-width: 2px;
+$btn-border-radius: 12px;
+$btn-padding-y: 0.65rem;
+$btn-padding-x: 1.25rem;
+
+$enable-shadows: false;
+$enable-gradients: false;
+
+@import 'bootstrap/scss/bootstrap';
+
