@@ -1,6 +1,6 @@
-# QuizForge Backend
+# Quizzard Backend
 
-Django 5 + Django REST Framework API powering QuizForge.
+Django 5 + Django REST Framework API powering Quizzard.
 
 ## Setup
 
@@ -16,17 +16,13 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-## Getting Your Supabase Session Pooler URL
+## Configuration
 
-QuizForge uses Supabase strictly as a managed PostgreSQL database (no Supabase Auth or client SDKs).
+SQLite is the only database, stored in `db.sqlite3`. Run migrations before starting. No external database service is required. Default `DEBUG=True` serves uploaded media locally. Set a private `SECRET_KEY` in `.env` and configure allowed hosts/CORS origins there.
 
-1. Open your Supabase project dashboard.
-2. Click **Connect** in the top bar.
-3. Select **Session pooler** and copy the URI string:
-   `postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`
-4. Replace `<password>` with your database password and paste it into `DATABASE_URL` inside `backend/.env`.
+The default console email backend prints new users' verification links in this terminal; users must verify before login. SMTP settings and the optional server-only `GEMINI_API_KEY` / `GEMINI_MODEL` are documented in `.env.example`. Without a key the frontend hides generation. Recommendations remain available without any external service.
 
-> When `DEBUG=True` and `DATABASE_URL` is left blank locally, Django uses SQLite (`db.sqlite3`) for quick local tests. In production (`DEBUG=False`), `DATABASE_URL` is required.
+See the root README for demo credentials and viva notes. `seed_demo_data` creates verified demo users, quizzes, sample results and publication/submission notifications. For file-backed SQLite concurrency coverage run `python manage.py test --settings=config.test_settings --noinput`.
 
 ## Run, Migrate, Seed & Test
 
@@ -112,8 +108,8 @@ erDiagram
 
 | Method | Endpoint | Role | Purpose |
 |---|---|---|---|
-| POST | `/api/auth/register/` | Public | Register user, return `{ token, user }` |
-| POST | `/api/auth/login/` | Public | Login with email/password, return `{ token, user }` |
+| POST | `/api/auth/register/` | Public | Register unverified user, send email, return `{ detail }` |
+| POST | `/api/auth/login/` | Public | Verified login, return `{ token, user }` |
 | POST | `/api/auth/logout/` | Auth | Revoke DRF token |
 | GET | `/api/auth/me/` | Auth | Current user profile |
 | GET / POST | `/api/teacher/quizzes/` | Teacher | List own quizzes / create quiz with nested questions & options |
@@ -130,3 +126,24 @@ erDiagram
 | GET | `/api/my/attempts/` | Student | Attempt history |
 | GET | `/api/my/stats/` | Student | Quizzes taken, average %, best %, streak |
 
+
+## Additional endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | `/api/auth/verify-email/` | Verify signed token (24h validity) |
+| POST | `/api/auth/resend-verification/` | Generic response, 60-second cooldown |
+| PATCH | `/api/auth/me/` | Change own display name |
+| POST / DELETE | `/api/auth/avatar/` | Upload/remove own avatar |
+| POST / DELETE | `/api/teacher/quizzes/<id>/cover/` | Owner cover upload/remove |
+| POST / DELETE | `/api/teacher/questions/<id>/image/` | Owner image upload/remove before attempts |
+| POST | `/api/teacher/quizzes/<id>/import-questions/` | Multipart `file`, atomic CSV import |
+| GET | `/api/features/` | Public AI configuration flag |
+| POST | `/api/teacher/ai/generate-questions/` | `{topic,difficulty,count}`, ten/hour/teacher |
+| GET | `/api/my/recommendations/` | Student focus areas and unattempted open quizzes |
+| GET | `/api/notifications/` | Own recent list, optional `?unread=true` |
+| GET | `/api/notifications/unread-count/` | Own unread count |
+| POST | `/api/notifications/<id>/read/` | Mark own notification read |
+| POST | `/api/notifications/read-all/` | Mark all own notifications read |
+
+Image endpoints accept multipart `file`. AI generation returns `{questions: [{question,options,correct_index,marks}]}` drafts without saving them. Recommendations are heuristic rules, not a trained model. Image files and SQLite records are local and ignored by Git.

@@ -35,18 +35,19 @@ class StartAttemptView(APIView):
 
     permission_classes = [IsStudent]
 
+    @transaction.atomic
     def post(self, request, quiz_id):
         quiz = get_object_or_404(Quiz, pk=quiz_id, is_published=True)
         now = timezone.now()
 
         if quiz.opens_at and now < quiz.opens_at:
             return Response(
-                {'detail': 'This quiz has not opened yet.'},
+                {"detail": "This quiz has not opened yet."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         if quiz.closes_at and now > quiz.closes_at:
             return Response(
-                {'detail': 'This quiz window has closed.'},
+                {"detail": "This quiz window has closed."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -65,7 +66,7 @@ class StartAttemptView(APIView):
                         if now <= grace_cutoff:
                             # Resume the active attempt (supports browser refresh)
                             return Response(
-                                serialize_attempt_session(existing, quiz, now),
+                                serialize_attempt_session(existing, quiz, now, request),
                                 status=status.HTTP_200_OK,
                             )
                         grade_and_close_attempt(
@@ -75,7 +76,7 @@ class StartAttemptView(APIView):
                         )
 
                     return Response(
-                        {'detail': 'You have already attempted this quiz.'},
+                        {"detail": "You have already attempted this quiz."},
                         status=status.HTTP_409_CONFLICT,
                     )
 
@@ -90,12 +91,12 @@ class StartAttemptView(APIView):
         except IntegrityError:
             # Simultaneous double-click caught by UniqueConstraint(student, quiz)
             return Response(
-                {'detail': 'You have already attempted this quiz.'},
+                {"detail": "You have already attempted this quiz."},
                 status=status.HTTP_409_CONFLICT,
             )
 
         return Response(
-            serialize_attempt_session(attempt, quiz, now),
+            serialize_attempt_session(attempt, quiz, now, request),
             status=status.HTTP_201_CREATED,
         )
 
@@ -109,12 +110,12 @@ class AttemptDetailView(APIView):
         attempt = get_object_or_404(Attempt, pk=pk)
         if attempt.student_id != request.user.id:
             return Response(
-                {'detail': 'You can only view your own attempts.'},
+                {"detail": "You can only view your own attempts."},
                 status=status.HTTP_403_FORBIDDEN,
             )
         attempt = lazy_expire_attempt(attempt.id)
         return Response(
-            serialize_attempt_session(attempt, attempt.quiz, timezone.now())
+            serialize_attempt_session(attempt, attempt.quiz, timezone.now(), request)
         )
 
 
@@ -123,44 +124,45 @@ class SaveAnswerView(APIView):
 
     permission_classes = [IsStudent]
 
+    @transaction.atomic
     def put(self, request, pk):
         attempt = get_object_or_404(Attempt, pk=pk)
         if attempt.student_id != request.user.id:
-            return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"detail": "Forbidden."}, status=status.HTTP_403_FORBIDDEN)
 
         attempt = lazy_expire_attempt(attempt.id)
         if attempt.status != Attempt.STATUS_IN_PROGRESS:
             return Response(
-                {'detail': 'Time has expired or attempt is already submitted.'},
+                {"detail": "Time has expired or attempt is already submitted."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         serializer = SaveAnswerInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        question_id = serializer.validated_data['question_id']
-        selected_option_id = serializer.validated_data['selected_option_id']
+        question_id = serializer.validated_data["question_id"]
+        selected_option_id = serializer.validated_data["selected_option_id"]
 
         question = Question.objects.filter(pk=question_id, quiz=attempt.quiz).first()
         if not question:
             return Response(
-                {'detail': 'Question does not belong to this quiz.'},
+                {"detail": "Question does not belong to this quiz."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         option = Option.objects.filter(pk=selected_option_id, question=question).first()
         if not option:
             return Response(
-                {'detail': 'Option does not belong to this question.'},
+                {"detail": "Option does not belong to this question."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         Answer.objects.update_or_create(
             attempt=attempt,
             question=question,
-            defaults={'selected_option': option},
+            defaults={"selected_option": option},
         )
         return Response(
-            {'question_id': question.id, 'selected_option_id': option.id},
+            {"question_id": question.id, "selected_option_id": option.id},
             status=status.HTTP_200_OK,
         )
 
@@ -168,7 +170,7 @@ class SaveAnswerView(APIView):
 class SubmitAttemptView(APIView):
     """
     Idempotent atomic quiz submission.
-    Locks the attempt row with SELECT ... FOR UPDATE; grades saved answers
+    Claims submission through a conditional UPDATE; grades saved answers
     server-side and flags late submissions (past deadline + 5s grace) as expired.
     """
 
@@ -177,19 +179,27 @@ class SubmitAttemptView(APIView):
     def post(self, request, pk):
         with transaction.atomic():
             attempt = get_object_or_404(
-                Attempt.objects.select_for_update().select_related('quiz'),
+                Attempt.objects.select_for_update().select_related("quiz"),
                 pk=pk,
             )
             if attempt.student_id != request.user.id:
-                return Response({'detail': 'Forbidden.'}, status=status.HTTP_403_FORBIDDEN)
+                return Response(
+                    {"detail": "Forbidden."}, status=status.HTTP_403_FORBIDDEN
+                )
 
             if attempt.status != Attempt.STATUS_IN_PROGRESS:
                 return Response(serialize_attempt_summary(attempt))
 
             now = timezone.now()
-            grace_cutoff = attempt.deadline + timedelta(seconds=SUBMISSION_GRACE_SECONDS)
+            grace_cutoff = attempt.deadline + timedelta(
+                seconds=SUBMISSION_GRACE_SECONDS
+            )
             is_late = now > grace_cutoff
-            grade_and_close_attempt(attempt, submitted_at=now, is_late=is_late)
+            grade_and_close_attempt(
+                attempt,
+                submitted_at=attempt.deadline if is_late else now,
+                is_late=is_late,
+            )
 
         return Response(serialize_attempt_summary(attempt))
 
@@ -200,17 +210,17 @@ class AttemptResultView(APIView):
     permission_classes = [IsStudent]
 
     def get(self, request, pk):
-        attempt = get_object_or_404(Attempt.objects.select_related('quiz'), pk=pk)
+        attempt = get_object_or_404(Attempt.objects.select_related("quiz"), pk=pk)
         if attempt.student_id != request.user.id:
             return Response(
-                {'detail': 'You can only view your own results.'},
+                {"detail": "You can only view your own results."},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
         attempt = lazy_expire_attempt(attempt.id)
         if attempt.status == Attempt.STATUS_IN_PROGRESS:
             return Response(
-                {'detail': 'Submit the quiz first to view your result review.'},
+                {"detail": "Submit the quiz first to view your result review."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -224,44 +234,44 @@ class MyAttemptsListView(APIView):
         lazy_expire_attempts_for_student(request.user)
         attempts = (
             Attempt.objects.filter(student=request.user)
-            .select_related('quiz')
-            .order_by('-started_at')
+            .select_related("quiz")
+            .order_by("-started_at")
         )
         rows = []
         for attempt in attempts:
             if attempt.status == Attempt.STATUS_IN_PROGRESS:
                 rows.append(
                     {
-                        'id': attempt.id,
-                        'quiz_id': attempt.quiz_id,
-                        'quiz_title': attempt.quiz.title,
-                        'subject': attempt.quiz.subject,
-                        'score': None,
-                        'total_marks': None,
-                        'percentage': None,
-                        'passed': None,
-                        'status': attempt.status,
-                        'started_at': attempt.started_at.isoformat(),
-                        'submitted_at': None,
-                        'time_taken_seconds': None,
+                        "id": attempt.id,
+                        "quiz_id": attempt.quiz_id,
+                        "quiz_title": attempt.quiz.title,
+                        "subject": attempt.quiz.subject,
+                        "score": None,
+                        "total_marks": None,
+                        "percentage": None,
+                        "passed": None,
+                        "status": attempt.status,
+                        "started_at": attempt.started_at.isoformat(),
+                        "submitted_at": None,
+                        "time_taken_seconds": None,
                     }
                 )
             else:
                 summary = serialize_attempt_summary(attempt)
                 rows.append(
                     {
-                        'id': summary['id'],
-                        'quiz_id': attempt.quiz_id,
-                        'quiz_title': summary['quiz_title'],
-                        'subject': summary['subject'],
-                        'score': summary['score'],
-                        'total_marks': summary['total_marks'],
-                        'percentage': summary['percentage'],
-                        'passed': summary['passed'],
-                        'status': summary['status'],
-                        'started_at': summary['started_at'],
-                        'submitted_at': summary['submitted_at'],
-                        'time_taken_seconds': summary['time_taken_seconds'],
+                        "id": summary["id"],
+                        "quiz_id": attempt.quiz_id,
+                        "quiz_title": summary["quiz_title"],
+                        "subject": summary["subject"],
+                        "score": summary["score"],
+                        "total_marks": summary["total_marks"],
+                        "percentage": summary["percentage"],
+                        "passed": summary["passed"],
+                        "status": summary["status"],
+                        "started_at": summary["started_at"],
+                        "submitted_at": summary["submitted_at"],
+                        "time_taken_seconds": summary["time_taken_seconds"],
                     }
                 )
         return Response(rows)
@@ -275,17 +285,17 @@ class MyStatsView(APIView):
         completed = list(
             Attempt.objects.filter(student=request.user)
             .exclude(status=Attempt.STATUS_IN_PROGRESS)
-            .select_related('quiz')
-            .order_by('-started_at')
+            .select_related("quiz")
+            .order_by("-started_at")
         )
         if not completed:
             return Response(
                 {
-                    'quizzes_taken': 0,
-                    'average_percentage': 0,
-                    'best_percentage': 0,
-                    'pass_count': 0,
-                    'streak': 0,
+                    "quizzes_taken": 0,
+                    "average_percentage": 0,
+                    "best_percentage": 0,
+                    "pass_count": 0,
+                    "streak": 0,
                 }
             )
 
@@ -294,7 +304,11 @@ class MyStatsView(APIView):
         for a in completed:
             pct = round((a.score / a.total_marks) * 100) if a.total_marks else 0
             percentages.append(pct)
-            passed_flags.append(pct >= a.quiz.pass_percentage)
+            passed_flags.append(
+                a.score * 100 >= a.quiz.pass_percentage * a.total_marks
+                if a.total_marks
+                else False
+            )
 
         streak = 0
         for passed in passed_flags:
@@ -305,11 +319,10 @@ class MyStatsView(APIView):
 
         return Response(
             {
-                'quizzes_taken': len(completed),
-                'average_percentage': round(sum(percentages) / len(percentages)),
-                'best_percentage': max(percentages),
-                'pass_count': sum(1 for p in passed_flags if p),
-                'streak': streak,
+                "quizzes_taken": len(completed),
+                "average_percentage": round(sum(percentages) / len(percentages)),
+                "best_percentage": max(percentages),
+                "pass_count": sum(1 for p in passed_flags if p),
+                "streak": streak,
             }
         )
-

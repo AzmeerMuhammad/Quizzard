@@ -27,3 +27,7 @@ Thumbs.db
 .vscode/
 .idea/
 
+
+backend/media/
+**/__pycache__/
+.venv/
