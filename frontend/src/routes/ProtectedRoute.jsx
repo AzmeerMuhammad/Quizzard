@@ -1,6 +1,6 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { SkeletonCardGrid } from '../components/ui/Skeleton';
-import { useAuth } from '../hooks/useAuth';
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { SkeletonCardGrid } from "../components/ui/Skeleton";
+import { useAuth } from "../hooks/useAuth";
 
 export default function ProtectedRoute() {
   const { isAuthenticated, loading } = useAuth();
@@ -20,4 +20,3 @@ export default function ProtectedRoute() {
 
   return <Outlet />;
 }
-

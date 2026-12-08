@@ -1,6 +1,6 @@
 export default function EmptyState({
-  title = 'Nothing here yet',
-  description = 'Looks like this shelf is empty right now.',
+  title = "Nothing here yet",
+  description = "Looks like this shelf is empty right now.",
   action = null,
 }) {
   return (
@@ -34,7 +34,14 @@ export default function EmptyState({
           stroke="#16161D"
           strokeWidth="2.5"
         />
-        <circle cx="48" cy="31" r="10" fill="#FFC83D" stroke="#16161D" strokeWidth="2.5" />
+        <circle
+          cx="48"
+          cy="31"
+          r="10"
+          fill="#FFC83D"
+          stroke="#16161D"
+          strokeWidth="2.5"
+        />
         <path
           d="M34 49H62"
           stroke="#16161D"
@@ -44,7 +51,7 @@ export default function EmptyState({
       </svg>
       <div>
         <h3 className="h4 mb-1">{title}</h3>
-        <p className="text-body-secondary m-0" style={{ maxWidth: '420px' }}>
+        <p className="text-body-secondary m-0" style={{ maxWidth: "420px" }}>
           {description}
         </p>
       </div>
@@ -52,4 +59,3 @@ export default function EmptyState({
     </div>
   );
 }
-

@@ -7,12 +7,12 @@ import {
   ShieldCheck,
   Sparkles,
   UserCheck,
-} from 'lucide-react';
-import { Link } from 'react-router-dom';
-import PageShell from '../../components/layout/PageShell';
-import Badge from '../../components/ui/Badge';
-import Card from '../../components/ui/Card';
-import { useAuth } from '../../hooks/useAuth';
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import PageShell from "../../components/layout/PageShell";
+import Badge from "../../components/ui/Badge";
+import Card from "../../components/ui/Card";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function Landing() {
   const { isAuthenticated, user } = useAuth();
@@ -29,15 +29,15 @@ export default function Landing() {
             </div>
             <h1
               className="mb-3"
-              style={{ fontSize: 'var(--text-hero)', lineHeight: 1.04 }}
+              style={{ fontSize: "var(--text-hero)", lineHeight: 1.04 }}
             >
-              Timed quizzes that grade themselves and{' '}
+              Timed quizzes that grade themselves and{" "}
               <span
                 className="px-2 d-inline-block"
                 style={{
-                  backgroundColor: 'var(--sun)',
-                  border: '2px solid var(--ink)',
-                  borderRadius: '10px',
+                  backgroundColor: "var(--sun)",
+                  border: "2px solid var(--ink)",
+                  borderRadius: "10px",
                 }}
               >
                 never blink.
@@ -45,20 +45,21 @@ export default function Landing() {
             </h1>
             <p
               className="text-body-secondary mb-4"
-              style={{ fontSize: 'var(--text-lg)', maxWidth: '540px' }}
+              style={{ fontSize: "var(--text-lg)", maxWidth: "540px" }}
             >
-              Built for classrooms that care about fairness. Teachers craft timed
-              assessments with instant analytics; students get one clean shot with
-              autosave and immediate feedback.
+              Built for classrooms that care about fairness. Teachers craft
+              timed assessments with instant analytics; students get one clean
+              shot with autosave and immediate feedback.
             </p>
 
             {isAuthenticated ? (
               <div className="d-flex flex-wrap gap-3">
                 <Link
-                  to={user?.role === 'teacher' ? '/teacher' : '/student'}
+                  to={user?.role === "teacher" ? "/teacher" : "/student"}
                   className="qf-btn qf-btn-primary qf-btn-lg"
                 >
-                  Open {user?.role === 'teacher' ? 'Teacher Studio' : 'Student Hub'}
+                  Open{" "}
+                  {user?.role === "teacher" ? "Teacher Studio" : "Student Hub"}
                   <ArrowRight size={19} />
                 </Link>
               </div>
@@ -93,9 +94,9 @@ export default function Landing() {
                 <div
                   className="px-3 py-1 font-mono-num fw-bold"
                   style={{
-                    backgroundColor: 'var(--sun)',
-                    border: '2px solid var(--ink)',
-                    borderRadius: '999px',
+                    backgroundColor: "var(--sun)",
+                    border: "2px solid var(--ink)",
+                    borderRadius: "999px",
                   }}
                 >
                   08:42
@@ -107,18 +108,19 @@ export default function Landing() {
                   QUESTION 03 OF 05
                 </div>
                 <div className="fw-bold mb-3">
-                  Which constraint prevents duplicate attempts at the database layer?
+                  Which constraint prevents duplicate attempts at the database
+                  layer?
                 </div>
                 <div className="d-flex flex-column gap-2">
                   <div
                     className="p-2 px-3 rounded-3 border border-2 border-dark small fw-medium"
-                    style={{ backgroundColor: 'var(--surface)' }}
+                    style={{ backgroundColor: "var(--surface)" }}
                   >
                     A. CHECK (count = 1)
                   </div>
                   <div
                     className="p-2 px-3 rounded-3 border border-2 border-dark small fw-bold d-flex justify-content-between align-items-center"
-                    style={{ backgroundColor: 'var(--mint)' }}
+                    style={{ backgroundColor: "var(--mint)" }}
                   >
                     <span>B. UNIQUE (student_id, quiz_id)</span>
                     <CheckCircle2 size={16} />
@@ -144,7 +146,7 @@ export default function Landing() {
             <Badge tone="peach" className="mb-2">
               How it works
             </Badge>
-            <h2 className="m-0" style={{ fontSize: 'var(--text-2xl)' }}>
+            <h2 className="m-0" style={{ fontSize: "var(--text-2xl)" }}>
               Three steps from draft to insight.
             </h2>
           </div>
@@ -155,15 +157,18 @@ export default function Landing() {
 
         <div className="row g-4 align-items-stretch">
           <div className="col-12 col-md-4">
-            <Card tint="lilac" className="h-100 d-flex flex-column justify-content-between">
+            <Card
+              tint="lilac"
+              className="h-100 d-flex flex-column justify-content-between"
+            >
               <div>
                 <div className="d-flex align-items-center justify-content-between mb-3">
                   <span
                     className="font-mono-num fw-bold px-2 py-1"
                     style={{
-                      backgroundColor: 'var(--surface)',
-                      border: '2px solid var(--ink)',
-                      borderRadius: '8px',
+                      backgroundColor: "var(--surface)",
+                      border: "2px solid var(--ink)",
+                      borderRadius: "8px",
                     }}
                   >
                     01
@@ -172,23 +177,27 @@ export default function Landing() {
                 </div>
                 <h3 className="h4 mb-2">Teachers build &amp; publish</h3>
                 <p className="small text-body-secondary m-0">
-                  Add questions with 2–6 options, assign marks, set an open/close
-                  window, and publish when every question passes validation.
+                  Add questions with 2–6 options, assign marks, set an
+                  open/close window, and publish when every question passes
+                  validation.
                 </p>
               </div>
             </Card>
           </div>
 
           <div className="col-12 col-md-4 mt-md-4">
-            <Card tint="peach" className="h-100 d-flex flex-column justify-content-between">
+            <Card
+              tint="peach"
+              className="h-100 d-flex flex-column justify-content-between"
+            >
               <div>
                 <div className="d-flex align-items-center justify-content-between mb-3">
                   <span
                     className="font-mono-num fw-bold px-2 py-1"
                     style={{
-                      backgroundColor: 'var(--surface)',
-                      border: '2px solid var(--ink)',
-                      borderRadius: '8px',
+                      backgroundColor: "var(--surface)",
+                      border: "2px solid var(--ink)",
+                      borderRadius: "8px",
                     }}
                   >
                     02
@@ -197,23 +206,26 @@ export default function Landing() {
                 </div>
                 <h3 className="h4 mb-2">Students race the clock once</h3>
                 <p className="small text-body-secondary m-0">
-                  Refresh mid-quiz? Your answers and exact server deadline resume
-                  seamlessly. Try a second attempt? Blocked cleanly.
+                  Refresh mid-quiz? Your answers and exact server deadline
+                  resume seamlessly. Try a second attempt? Blocked cleanly.
                 </p>
               </div>
             </Card>
           </div>
 
           <div className="col-12 col-md-4">
-            <Card tint="mint" className="h-100 d-flex flex-column justify-content-between">
+            <Card
+              tint="mint"
+              className="h-100 d-flex flex-column justify-content-between"
+            >
               <div>
                 <div className="d-flex align-items-center justify-content-between mb-3">
                   <span
                     className="font-mono-num fw-bold px-2 py-1"
                     style={{
-                      backgroundColor: 'var(--surface)',
-                      border: '2px solid var(--ink)',
-                      borderRadius: '8px',
+                      backgroundColor: "var(--surface)",
+                      border: "2px solid var(--ink)",
+                      borderRadius: "8px",
                     }}
                   >
                     03
@@ -222,8 +234,8 @@ export default function Landing() {
                 </div>
                 <h3 className="h4 mb-2">Instant grades &amp; charts</h3>
                 <p className="small text-body-secondary m-0">
-                  Students get a full answer review right after submission. Teachers
-                  see score buckets and per-question difficulty.
+                  Students get a full answer review right after submission.
+                  Teachers see score buckets and per-question difficulty.
                 </p>
               </div>
             </Card>
@@ -233,4 +245,3 @@ export default function Landing() {
     </PageShell>
   );
 }
-

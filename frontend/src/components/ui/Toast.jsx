@@ -1,11 +1,11 @@
-import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
-import { useToast } from '../../hooks/useToast';
+import { AlertTriangle, CheckCircle2, Info, X } from "lucide-react";
+import { useToast } from "../../hooks/useToast";
 
 const TOAST_STYLES = {
-  success: { bg: 'var(--mint)', color: 'var(--ink)', Icon: CheckCircle2 },
-  error: { bg: 'var(--rose)', color: '#FFFFFF', Icon: AlertTriangle },
-  warning: { bg: 'var(--sun)', color: 'var(--ink)', Icon: AlertTriangle },
-  info: { bg: 'var(--sky)', color: 'var(--ink)', Icon: Info },
+  success: { bg: "var(--mint)", color: "var(--ink)", Icon: CheckCircle2 },
+  error: { bg: "var(--rose)", color: "#FFFFFF", Icon: AlertTriangle },
+  warning: { bg: "var(--sun)", color: "var(--ink)", Icon: AlertTriangle },
+  info: { bg: "var(--sky)", color: "var(--ink)", Icon: Info },
 };
 
 export default function ToastContainer() {
@@ -16,7 +16,7 @@ export default function ToastContainer() {
   return (
     <div
       className="position-fixed top-0 end-0 p-3 d-flex flex-column gap-2"
-      style={{ zIndex: 1080, maxWidth: '380px', width: '100%' }}
+      style={{ zIndex: 1080, maxWidth: "380px", width: "100%" }}
       aria-live="polite"
     >
       {toasts.map((toast) => {
@@ -48,4 +48,3 @@ export default function ToastContainer() {
     </div>
   );
 }
-

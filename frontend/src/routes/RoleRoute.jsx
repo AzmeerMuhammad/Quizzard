@@ -1,5 +1,5 @@
-import { Navigate, Outlet } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import { Navigate, Outlet } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
 export default function RoleRoute({ allowedRole }) {
   const { user } = useAuth();
@@ -9,10 +9,9 @@ export default function RoleRoute({ allowedRole }) {
   }
 
   if (user.role !== allowedRole) {
-    const fallback = user.role === 'teacher' ? '/teacher' : '/student';
+    const fallback = user.role === "teacher" ? "/teacher" : "/student";
     return <Navigate to={fallback} replace />;
   }
 
   return <Outlet />;
 }
-

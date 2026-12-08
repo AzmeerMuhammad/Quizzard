@@ -1,4 +1,4 @@
-import { Flag } from 'lucide-react';
+import { Flag } from "lucide-react";
 
 export default function QuestionPalette({
   questions,
@@ -24,13 +24,13 @@ export default function QuestionPalette({
           const isAnswered = Boolean(answersMap[q.id]);
           const isFlagged = flaggedSet.has(q.id);
 
-          let bg = 'var(--surface)';
-          let color = 'var(--ink)';
+          let bg = "var(--surface)";
+          let color = "var(--ink)";
           if (isCurrent) {
-            bg = 'var(--primary)';
-            color = '#FFFFFF';
+            bg = "var(--primary)";
+            color = "#FFFFFF";
           } else if (isAnswered) {
-            bg = 'var(--mint)';
+            bg = "var(--mint)";
           }
 
           return (
@@ -38,19 +38,21 @@ export default function QuestionPalette({
               key={q.id}
               type="button"
               onClick={() => onSelect(idx)}
-              aria-label={`Jump to question ${idx + 1}${isAnswered ? ', answered' : ''}${
-                isFlagged ? ', flagged for review' : ''
+              aria-label={`Jump to question ${idx + 1}${isAnswered ? ", answered" : ""}${
+                isFlagged ? ", flagged for review" : ""
               }`}
               className="position-relative d-inline-flex align-items-center justify-content-center font-mono-num fw-bold"
               style={{
-                width: '42px',
-                height: '42px',
+                width: "42px",
+                height: "42px",
                 backgroundColor: bg,
                 color,
-                border: '2px solid var(--ink)',
-                borderRadius: '10px',
-                boxShadow: isCurrent ? '1px 1px 0 var(--ink)' : '2px 2px 0 var(--ink)',
-                transform: isCurrent ? 'translate(1px, 1px)' : 'none',
+                border: "2px solid var(--ink)",
+                borderRadius: "10px",
+                boxShadow: isCurrent
+                  ? "1px 1px 0 var(--ink)"
+                  : "2px 2px 0 var(--ink)",
+                transform: isCurrent ? "translate(1px, 1px)" : "none",
               }}
             >
               {idx + 1}
@@ -59,14 +61,14 @@ export default function QuestionPalette({
                   aria-hidden="true"
                   className="position-absolute d-flex align-items-center justify-content-center"
                   style={{
-                    top: '-6px',
-                    right: '-6px',
-                    width: '18px',
-                    height: '18px',
-                    backgroundColor: 'var(--sun)',
-                    color: 'var(--ink)',
-                    border: '2px solid var(--ink)',
-                    borderRadius: '50%',
+                    top: "-6px",
+                    right: "-6px",
+                    width: "18px",
+                    height: "18px",
+                    backgroundColor: "var(--sun)",
+                    color: "var(--ink)",
+                    border: "2px solid var(--ink)",
+                    borderRadius: "50%",
                   }}
                 >
                   <Flag size={9} strokeWidth={3} />
@@ -83,10 +85,10 @@ export default function QuestionPalette({
             style={{
               width: 12,
               height: 12,
-              backgroundColor: 'var(--mint)',
-              border: '1.5px solid var(--ink)',
+              backgroundColor: "var(--mint)",
+              border: "1.5px solid var(--ink)",
               borderRadius: 4,
-              display: 'inline-block',
+              display: "inline-block",
             }}
           />
           Answered
@@ -96,10 +98,10 @@ export default function QuestionPalette({
             style={{
               width: 12,
               height: 12,
-              backgroundColor: 'var(--surface)',
-              border: '1.5px solid var(--ink)',
+              backgroundColor: "var(--surface)",
+              border: "1.5px solid var(--ink)",
               borderRadius: 4,
-              display: 'inline-block',
+              display: "inline-block",
             }}
           />
           Unanswered
@@ -112,4 +114,3 @@ export default function QuestionPalette({
     </div>
   );
 }
-

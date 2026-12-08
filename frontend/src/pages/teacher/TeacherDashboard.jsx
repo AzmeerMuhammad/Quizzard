@@ -1,16 +1,23 @@
-import { BarChart3, BookOpen, Edit3, PlusCircle, TrendingUp, Users } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { getQuizAnalytics } from '../../api/analyticsApi';
-import { getTeacherQuizzes } from '../../api/quizApi';
-import PageShell from '../../components/layout/PageShell';
-import Badge from '../../components/ui/Badge';
-import Card from '../../components/ui/Card';
-import EmptyState from '../../components/ui/EmptyState';
-import { SkeletonCardGrid } from '../../components/ui/Skeleton';
-import { useAuth } from '../../hooks/useAuth';
-import { useToast } from '../../hooks/useToast';
-import { extractApiError } from '../../utils/formatters';
+import {
+  BarChart3,
+  BookOpen,
+  Edit3,
+  PlusCircle,
+  TrendingUp,
+  Users,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { getQuizAnalytics } from "../../api/analyticsApi";
+import { getTeacherQuizzes } from "../../api/quizApi";
+import PageShell from "../../components/layout/PageShell";
+import Badge from "../../components/ui/Badge";
+import Card from "../../components/ui/Card";
+import EmptyState from "../../components/ui/EmptyState";
+import { SkeletonCardGrid } from "../../components/ui/Skeleton";
+import { useAuth } from "../../hooks/useAuth";
+import { useToast } from "../../hooks/useToast";
+import { extractApiError } from "../../utils/formatters";
 
 export default function TeacherDashboard() {
   const { user } = useAuth();
@@ -29,20 +36,22 @@ export default function TeacherDashboard() {
         const withAttempts = list.filter((q) => q.attempt_count > 0);
         if (withAttempts.length > 0) {
           const analyticsList = await Promise.all(
-            withAttempts.map((q) => getQuizAnalytics(q.id).catch(() => null))
+            withAttempts.map((q) => getQuizAnalytics(q.id).catch(() => null)),
           );
           if (!active) return;
           const valid = analyticsList.filter((a) => a && a.total_attempts > 0);
           if (valid.length > 0) {
             const avg = Math.round(
-              valid.reduce((s, a) => s + a.average_percentage, 0) / valid.length
+              valid.reduce((s, a) => s + a.average_percentage, 0) /
+                valid.length,
             );
             setAvgAcrossQuizzes(avg);
           }
         }
       })
       .catch((err) => {
-        if (active) showToast(extractApiError(err, 'Failed to load dashboard.'), 'error');
+        if (active)
+          showToast(extractApiError(err, "Failed to load dashboard."), "error");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -52,7 +61,10 @@ export default function TeacherDashboard() {
     };
   }, [showToast]);
 
-  const totalAttempts = quizzes.reduce((sum, q) => sum + (q.attempt_count || 0), 0);
+  const totalAttempts = quizzes.reduce(
+    (sum, q) => sum + (q.attempt_count || 0),
+    0,
+  );
   const recentQuizzes = quizzes.slice(0, 4);
 
   return (
@@ -75,11 +87,13 @@ export default function TeacherDashboard() {
         <div className="col-12 col-sm-4">
           <Card tint="lilac" padding="p-4">
             <div className="d-flex align-items-center justify-content-between mb-1">
-              <span className="small fw-bold text-body-secondary">Total Quizzes</span>
+              <span className="small fw-bold text-body-secondary">
+                Total Quizzes
+              </span>
               <BookOpen size={19} />
             </div>
             <div className="font-mono-num fw-bold display-6">
-              {loading ? '—' : quizzes.length}
+              {loading ? "—" : quizzes.length}
             </div>
           </Card>
         </div>
@@ -87,11 +101,13 @@ export default function TeacherDashboard() {
         <div className="col-12 col-sm-4">
           <Card tint="sky" padding="p-4">
             <div className="d-flex align-items-center justify-content-between mb-1">
-              <span className="small fw-bold text-body-secondary">Total Attempts</span>
+              <span className="small fw-bold text-body-secondary">
+                Total Attempts
+              </span>
               <Users size={19} />
             </div>
             <div className="font-mono-num fw-bold display-6">
-              {loading ? '—' : totalAttempts}
+              {loading ? "—" : totalAttempts}
             </div>
           </Card>
         </div>
@@ -99,11 +115,13 @@ export default function TeacherDashboard() {
         <div className="col-12 col-sm-4">
           <Card tint="mint" padding="p-4">
             <div className="d-flex align-items-center justify-content-between mb-1">
-              <span className="small fw-bold text-body-secondary">Avg Score Across Quizzes</span>
+              <span className="small fw-bold text-body-secondary">
+                Avg Score Across Quizzes
+              </span>
               <TrendingUp size={19} />
             </div>
             <div className="font-mono-num fw-bold display-6">
-              {loading ? '—' : `${avgAcrossQuizzes}%`}
+              {loading ? "—" : `${avgAcrossQuizzes}%`}
             </div>
           </Card>
         </div>
@@ -137,15 +155,24 @@ export default function TeacherDashboard() {
                 <div>
                   <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
                     <Badge tone="neutral">{quiz.subject}</Badge>
-                    <Badge tone={quiz.is_published ? 'mint' : 'sun'}>
-                      {quiz.is_published ? 'Published' : 'Draft'}
+                    <Badge tone={quiz.is_published ? "mint" : "sun"}>
+                      {quiz.is_published ? "Published" : "Draft"}
                     </Badge>
                   </div>
                   <h3 className="h5 mb-1">{quiz.title}</h3>
                   <div className="small text-body-secondary mb-3">
-                    <span className="font-mono-num fw-bold">{quiz.question_count}</span> Qs ·{' '}
-                    <span className="font-mono-num fw-bold">{quiz.duration_minutes}m</span> ·{' '}
-                    <span className="font-mono-num fw-bold">{quiz.attempt_count}</span> attempts
+                    <span className="font-mono-num fw-bold">
+                      {quiz.question_count}
+                    </span>{" "}
+                    Qs ·{" "}
+                    <span className="font-mono-num fw-bold">
+                      {quiz.duration_minutes}m
+                    </span>{" "}
+                    ·{" "}
+                    <span className="font-mono-num fw-bold">
+                      {quiz.attempt_count}
+                    </span>{" "}
+                    attempts
                   </div>
                 </div>
 
@@ -159,7 +186,7 @@ export default function TeacherDashboard() {
                   <Link
                     to={`/teacher/quizzes/${quiz.id}/analytics`}
                     className="qf-btn qf-btn-sky qf-btn-sm"
-                    style={{ backgroundColor: 'var(--sky)' }}
+                    style={{ backgroundColor: "var(--sky)" }}
                   >
                     <BarChart3 size={15} /> Analytics
                   </Link>
@@ -172,4 +199,3 @@ export default function TeacherDashboard() {
     </PageShell>
   );
 }
-

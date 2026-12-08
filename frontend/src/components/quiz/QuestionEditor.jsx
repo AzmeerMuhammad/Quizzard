@@ -1,6 +1,7 @@
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
-import Badge from '../ui/Badge';
-import OptionInput from './OptionInput';
+import ImageUpload from "../upload/ImageUpload";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import Badge from "../ui/Badge";
+import OptionInput from "./OptionInput";
 
 export default function QuestionEditor({
   question,
@@ -14,7 +15,7 @@ export default function QuestionEditor({
 }) {
   const handleOptionText = (optIdx, text) => {
     const nextOptions = question.options.map((opt, i) =>
-      i === optIdx ? { ...opt, text } : opt
+      i === optIdx ? { ...opt, text } : opt,
     );
     onChange({ ...question, options: nextOptions });
   };
@@ -31,7 +32,7 @@ export default function QuestionEditor({
     if (question.options.length >= 6) return;
     onChange({
       ...question,
-      options: [...question.options, { text: '', is_correct: false }],
+      options: [...question.options, { text: "", is_correct: false }],
     });
   };
 
@@ -61,10 +62,13 @@ export default function QuestionEditor({
               max={100}
               disabled={disabled}
               className="form-control form-control-sm font-mono-num"
-              style={{ width: '72px', minHeight: '36px' }}
+              style={{ width: "72px", minHeight: "36px" }}
               value={question.marks}
               onChange={(e) =>
-                onChange({ ...question, marks: Math.max(1, Number(e.target.value) || 1) })
+                onChange({
+                  ...question,
+                  marks: Math.max(1, Number(e.target.value) || 1),
+                })
               }
             />
           </label>
@@ -108,12 +112,14 @@ export default function QuestionEditor({
         <textarea
           rows={2}
           disabled={disabled}
-          className={`form-control ${errors.text ? 'is-invalid' : ''}`}
+          className={`form-control ${errors.text ? "is-invalid" : ""}`}
           placeholder="Ask a clear question..."
           value={question.text}
           onChange={(e) => onChange({ ...question, text: e.target.value })}
         />
-        {errors.text && <div className="invalid-feedback d-block fw-bold">{errors.text}</div>}
+        {errors.text && (
+          <div className="invalid-feedback d-block fw-bold">{errors.text}</div>
+        )}
       </div>
 
       <div className="d-flex flex-column gap-2">
@@ -148,10 +154,27 @@ export default function QuestionEditor({
           />
         ))}
         {errors.optionsSummary && (
-          <div className="text-danger small fw-bold mt-1">{errors.optionsSummary}</div>
+          <div className="text-danger small fw-bold mt-1">
+            {errors.optionsSummary}
+          </div>
         )}
       </div>
+      {!disabled && (
+        <ImageUpload
+          label="Question image"
+          value={question.image}
+          path={
+            question.id ? `/teacher/questions/${question.id}/image/` : undefined
+          }
+          onFile={
+            question.id
+              ? undefined
+              : (file, image) =>
+                  onChange({ ...question, pendingImage: file, image })
+          }
+          onChange={(image) => onChange({ ...question, image })}
+        />
+      )}
     </div>
   );
 }
-

@@ -1,4 +1,4 @@
-import apiClient, { USE_MOCK } from './client';
+import apiClient, { USE_MOCK } from "./client";
 import {
   mockGetAttempt,
   mockGetAttemptResult,
@@ -7,7 +7,7 @@ import {
   mockSaveAnswer,
   mockStartAttempt,
   mockSubmitAttempt,
-} from './mock/mockAttempt';
+} from "./mock/mockAttempt";
 
 export async function startAttempt(quizId) {
   if (USE_MOCK) return mockStartAttempt(quizId);
@@ -23,7 +23,10 @@ export async function getAttempt(attemptId) {
 
 export async function saveAttemptAnswer(attemptId, payload) {
   if (USE_MOCK) return mockSaveAnswer(attemptId, payload);
-  const { data } = await apiClient.put(`/attempts/${attemptId}/answers/`, payload);
+  const { data } = await apiClient.put(
+    `/attempts/${attemptId}/answers/`,
+    payload,
+  );
   return data;
 }
 
@@ -41,13 +44,12 @@ export async function getAttemptResult(attemptId) {
 
 export async function getMyAttempts() {
   if (USE_MOCK) return mockGetMyAttempts();
-  const { data } = await apiClient.get('/my/attempts/');
+  const { data } = await apiClient.get("/my/attempts/");
   return data;
 }
 
 export async function getMyStats() {
   if (USE_MOCK) return mockGetMyStats();
-  const { data } = await apiClient.get('/my/stats/');
+  const { data } = await apiClient.get("/my/stats/");
   return data;
 }
-

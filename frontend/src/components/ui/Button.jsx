@@ -1,15 +1,16 @@
 export default function Button({
   children,
-  variant = 'primary',
-  size = 'md',
-  className = '',
-  type = 'button',
+  variant = "primary",
+  size = "md",
+  className = "",
+  type = "button",
   loading = false,
   disabled = false,
   ...rest
 }) {
   const variantClass = `qf-btn-${variant}`;
-  const sizeClass = size === 'sm' ? 'qf-btn-sm' : size === 'lg' ? 'qf-btn-lg' : '';
+  const sizeClass =
+    size === "sm" ? "qf-btn-sm" : size === "lg" ? "qf-btn-lg" : "";
 
   return (
     <button
@@ -19,14 +20,11 @@ export default function Button({
       {...rest}
     >
       {loading && (
-        <span
-          className="spinner-border spinner-border-sm"
-          role="status"
-          aria-hidden="true"
-        />
+        <span role="status" aria-label="Working">
+          …
+        </span>
       )}
       {children}
     </button>
   );
 }
-

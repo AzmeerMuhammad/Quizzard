@@ -1,4 +1,4 @@
-export function SkeletonBox({ height = 24, width = '100%', className = '' }) {
+export function SkeletonBox({ height = 24, width = "100%", className = "" }) {
   return (
     <div
       className={`qf-skeleton ${className}`.trim()}
@@ -27,4 +27,3 @@ export function SkeletonCardGrid({ count = 4 }) {
     </div>
   );
 }
-

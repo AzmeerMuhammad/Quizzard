@@ -1,31 +1,34 @@
-import { requireMockUser } from './mockAuth';
-import { loadMockDb, makeMockError, mockDelay } from './mockDb';
+import { requireMockUser } from "./mockAuth";
+import { loadMockDb, makeMockError, mockDelay } from "./mockDb";
 
 const BUCKETS = [
-  { range: '0-10', min: 0, max: 10 },
-  { range: '11-20', min: 11, max: 20 },
-  { range: '21-30', min: 21, max: 30 },
-  { range: '31-40', min: 31, max: 40 },
-  { range: '41-50', min: 41, max: 50 },
-  { range: '51-60', min: 51, max: 60 },
-  { range: '61-70', min: 61, max: 70 },
-  { range: '71-80', min: 71, max: 80 },
-  { range: '81-90', min: 81, max: 90 },
-  { range: '91-100', min: 91, max: 100 },
+  { range: "0-10", min: 0, max: 10 },
+  { range: "11-20", min: 11, max: 20 },
+  { range: "21-30", min: 21, max: 30 },
+  { range: "31-40", min: 31, max: 40 },
+  { range: "41-50", min: 41, max: 50 },
+  { range: "51-60", min: 51, max: 60 },
+  { range: "61-70", min: 61, max: 70 },
+  { range: "71-80", min: 71, max: 80 },
+  { range: "81-90", min: 81, max: 90 },
+  { range: "91-100", min: 91, max: 100 },
 ];
 
 export async function mockGetQuizAnalytics(quizId) {
   await mockDelay();
   const db = loadMockDb();
-  const teacher = requireMockUser(db, 'teacher');
+  const teacher = requireMockUser(db, "teacher");
   const quiz = db.quizzes.find((q) => q.id === Number(quizId));
-  if (!quiz) throw makeMockError(404, 'Quiz not found.');
+  if (!quiz) throw makeMockError(404, "Quiz not found.");
   if (quiz.teacher_id !== teacher.id) {
-    throw makeMockError(403, 'You can only view analytics for your own quizzes.');
+    throw makeMockError(
+      403,
+      "You can only view analytics for your own quizzes.",
+    );
   }
 
   const completedAttempts = db.attempts.filter(
-    (a) => a.quiz_id === quiz.id && a.status !== 'in_progress'
+    (a) => a.quiz_id === quiz.id && a.status !== "in_progress",
   );
 
   const distribution = BUCKETS.map((b) => ({ range: b.range, count: 0 }));
@@ -52,7 +55,7 @@ export async function mockGetQuizAnalytics(quizId) {
   }
 
   const percentages = completedAttempts.map((a) =>
-    a.total_marks > 0 ? Math.round((a.score / a.total_marks) * 100) : 0
+    a.total_marks > 0 ? Math.round((a.score / a.total_marks) * 100) : 0,
   );
 
   percentages.forEach((pct) => {
@@ -63,11 +66,13 @@ export async function mockGetQuizAnalytics(quizId) {
   });
 
   const avgPct = Math.round(
-    percentages.reduce((s, p) => s + p, 0) / percentages.length
+    percentages.reduce((s, p) => s + p, 0) / percentages.length,
   );
   const highest = Math.max(...percentages);
   const lowest = Math.min(...percentages);
-  const passedCount = percentages.filter((p) => p >= quiz.pass_percentage).length;
+  const passedCount = percentages.filter(
+    (p) => p >= quiz.pass_percentage,
+  ).length;
   const passRate = Math.round((passedCount / percentages.length) * 100);
 
   const questionDifficulty = quiz.questions.map((q) => {
@@ -78,7 +83,9 @@ export async function mockGetQuizAnalytics(quizId) {
     return {
       question_id: q.id,
       text: q.text,
-      percent_correct: Math.round((correctCount / completedAttempts.length) * 100),
+      percent_correct: Math.round(
+        (correctCount / completedAttempts.length) * 100,
+      ),
     };
   });
 
@@ -92,8 +99,9 @@ export async function mockGetQuizAnalytics(quizId) {
       const timeTaken = Math.max(
         1,
         Math.round(
-          (new Date(attempt.submitted_at) - new Date(attempt.started_at)) / 1000
-        )
+          (new Date(attempt.submitted_at) - new Date(attempt.started_at)) /
+            1000,
+        ),
       );
       return {
         attempt_id: attempt.id,
@@ -123,4 +131,3 @@ export async function mockGetQuizAnalytics(quizId) {
     results,
   };
 }
-

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { formatSecondsClock } from '../../utils/formatters';
+import { useEffect, useRef, useState } from "react";
+import { formatSecondsClock } from "../../utils/formatters";
 
 /**
  * Circular SVG countdown timer that transitions from primary blue -> sun -> rose,
@@ -18,36 +18,40 @@ export default function TimerRing({
   const strokeDashoffset = circumference * (1 - progress);
 
   const ringColor = isUrgent
-    ? 'var(--rose)'
+    ? "var(--rose)"
     : isWarning
-      ? 'var(--sun)'
-      : 'var(--primary)';
+      ? "var(--sun)"
+      : "var(--primary)";
 
-  const [announcement, setAnnouncement] = useState('');
+  const [announcement, setAnnouncement] = useState("");
   const announced3Min = useRef(false);
   const announced1Min = useRef(false);
 
   useEffect(() => {
     if (secondsLeft <= 180 && secondsLeft > 60 && !announced3Min.current) {
       announced3Min.current = true;
-      setAnnouncement('3 minutes remaining.');
+      setAnnouncement("3 minutes remaining.");
     }
     if (secondsLeft <= 60 && secondsLeft > 0 && !announced1Min.current) {
       announced1Min.current = true;
-      setAnnouncement('Less than 1 minute remaining! Clock is ticking.');
+      setAnnouncement("Less than 1 minute remaining! Clock is ticking.");
     }
   }, [secondsLeft]);
 
   return (
     <div
       className={`d-inline-flex align-items-center gap-2 px-3 py-1 ${
-        isUrgent ? 'qf-timer-urgent' : ''
+        isUrgent ? "qf-timer-urgent" : ""
       }`}
       style={{
-        backgroundColor: isUrgent ? '#FFE5E6' : isWarning ? '#FFF5D6' : 'var(--surface)',
-        border: '2px solid var(--ink)',
-        borderRadius: '14px',
-        boxShadow: '3px 3px 0 var(--ink)',
+        backgroundColor: isUrgent
+          ? "#FFE5E6"
+          : isWarning
+            ? "#FFF5D6"
+            : "var(--surface)",
+        border: "2px solid var(--ink)",
+        borderRadius: "14px",
+        boxShadow: "3px 3px 0 var(--ink)",
       }}
     >
       <svg width="64" height="64" viewBox="0 0 68 68" aria-hidden="true">
@@ -70,16 +74,21 @@ export default function TimerRing({
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
           transform="rotate(-90 34 34)"
-          style={{ transition: 'stroke-dashoffset 0.35s linear, stroke 0.25s ease' }}
+          style={{
+            transition: "stroke-dashoffset 0.35s linear, stroke 0.25s ease",
+          }}
         />
       </svg>
       <div>
-        <div className="small fw-bold text-uppercase text-body-secondary" style={{ fontSize: '0.68rem' }}>
-          {isUrgent ? 'Hurry up' : 'Time left'}
+        <div
+          className="small fw-bold text-uppercase text-body-secondary"
+          style={{ fontSize: "0.68rem" }}
+        >
+          {isUrgent ? "Hurry up" : "Time left"}
         </div>
         <div
           className="font-mono-num fw-bold fs-4 lh-1"
-          style={{ color: isUrgent ? 'var(--rose)' : 'var(--ink)' }}
+          style={{ color: isUrgent ? "var(--rose)" : "var(--ink)" }}
         >
           {formatSecondsClock(secondsLeft)}
         </div>
@@ -90,4 +99,3 @@ export default function TimerRing({
     </div>
   );
 }
-

@@ -1,18 +1,18 @@
-import confetti from 'canvas-confetti';
-import { ArrowLeft, CheckCircle2, Clock, XCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { getAttemptResult } from '../../api/attemptApi';
-import PageShell from '../../components/layout/PageShell';
-import Badge from '../../components/ui/Badge';
-import Card from '../../components/ui/Card';
-import { SkeletonCardGrid } from '../../components/ui/Skeleton';
-import { useToast } from '../../hooks/useToast';
+import confetti from "canvas-confetti";
+import { ArrowLeft, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { getAttemptResult } from "../../api/attemptApi";
+import PageShell from "../../components/layout/PageShell";
+import Badge from "../../components/ui/Badge";
+import Card from "../../components/ui/Card";
+import { SkeletonCardGrid } from "../../components/ui/Skeleton";
+import { useToast } from "../../hooks/useToast";
 import {
   extractApiError,
   formatDateTime,
   formatDurationHuman,
-} from '../../utils/formatters';
+} from "../../utils/formatters";
 
 export default function ResultPage() {
   const { attemptId } = useParams();
@@ -29,7 +29,8 @@ export default function ResultPage() {
         if (active) setResult(data);
       })
       .catch((err) => {
-        if (active) showToast(extractApiError(err, 'Could not load result.'), 'error');
+        if (active)
+          showToast(extractApiError(err, "Could not load result."), "error");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -43,7 +44,7 @@ export default function ResultPage() {
   useEffect(() => {
     if (!result) return;
     const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
+      "(prefers-reduced-motion: reduce)",
     ).matches;
 
     if (result.passed && !reducedMotion) {
@@ -51,7 +52,7 @@ export default function ResultPage() {
         particleCount: 80,
         spread: 68,
         origin: { y: 0.6 },
-        colors: ['#2F5BFF', '#FFC83D', '#2BB594', '#FF6B4A'],
+        colors: ["#2F5BFF", "#FFC83D", "#2BB594", "#FF6B4A"],
       });
     }
 
@@ -101,7 +102,7 @@ export default function ResultPage() {
         <>
           {/* Summary Banner */}
           <Card
-            tint={result.passed ? 'mint' : 'peach'}
+            tint={result.passed ? "mint" : "peach"}
             className="p-4 p-md-5 mb-4"
           >
             <div className="row g-4 align-items-center">
@@ -122,8 +123,10 @@ export default function ResultPage() {
                     Time taken: {formatDurationHuman(result.time_taken_seconds)}
                   </span>
                   <span>
-                    Pass threshold:{' '}
-                    <span className="font-mono-num">{result.pass_percentage}%</span>
+                    Pass threshold:{" "}
+                    <span className="font-mono-num">
+                      {result.pass_percentage}%
+                    </span>
                   </span>
                 </div>
               </div>
@@ -133,11 +136,13 @@ export default function ResultPage() {
                   <div
                     className="qf-stamp"
                     style={{
-                      backgroundColor: result.passed ? 'var(--sun)' : 'var(--rose)',
-                      color: result.passed ? 'var(--ink)' : '#FFFFFF',
+                      backgroundColor: result.passed
+                        ? "var(--sun)"
+                        : "var(--rose)",
+                      color: result.passed ? "var(--ink)" : "#FFFFFF",
                     }}
                   >
-                    {result.passed ? 'PASSED' : 'TRY AGAIN'}
+                    {result.passed ? "PASSED" : "TRY AGAIN"}
                   </div>
                   <div className="font-mono-num fw-bold display-4 lh-1 mt-2">
                     {displayPct}%
@@ -158,8 +163,8 @@ export default function ResultPage() {
                 <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                   <div className="d-flex align-items-center gap-2">
                     <Badge tone="neutral">Q{idx + 1}</Badge>
-                    <Badge tone={q.is_correct ? 'mint' : 'rose'}>
-                      {q.is_correct ? `+${q.marks} marks` : '0 marks'}
+                    <Badge tone={q.is_correct ? "mint" : "rose"}>
+                      {q.is_correct ? `+${q.marks} marks` : "0 marks"}
                     </Badge>
                   </div>
                   {q.is_correct ? (
@@ -168,8 +173,8 @@ export default function ResultPage() {
                     </span>
                   ) : (
                     <span className="d-inline-flex align-items-center gap-1 small fw-bold text-danger">
-                      <XCircle size={17} />{' '}
-                      {q.selected_option_id ? 'Incorrect' : 'Not answered'}
+                      <XCircle size={17} />{" "}
+                      {q.selected_option_id ? "Incorrect" : "Not answered"}
                     </span>
                   )}
                 </div>
@@ -182,9 +187,9 @@ export default function ResultPage() {
                     const isSelected = q.selected_option_id === opt.id;
                     const isRight = opt.is_correct;
 
-                    let bg = 'var(--surface)';
-                    if (isRight) bg = '#D7F5ED';
-                    else if (isSelected && !isRight) bg = '#FFE5E6';
+                    let bg = "var(--surface)";
+                    if (isRight) bg = "#D7F5ED";
+                    else if (isSelected && !isRight) bg = "#FFE5E6";
 
                     return (
                       <div
@@ -193,8 +198,12 @@ export default function ResultPage() {
                         style={{ backgroundColor: bg }}
                       >
                         <div className="d-flex align-items-center gap-2">
-                          <span className="font-mono-num fw-bold">{letter}.</span>
-                          <span className={isRight || isSelected ? 'fw-bold' : ''}>
+                          <span className="font-mono-num fw-bold">
+                            {letter}.
+                          </span>
+                          <span
+                            className={isRight || isSelected ? "fw-bold" : ""}
+                          >
                             {opt.text}
                           </span>
                         </div>
@@ -214,4 +223,3 @@ export default function ResultPage() {
     </PageShell>
   );
 }
-

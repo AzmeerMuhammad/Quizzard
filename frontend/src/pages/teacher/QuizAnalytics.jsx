@@ -6,23 +6,23 @@ import {
   TrendingDown,
   TrendingUp,
   Users,
-} from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { getQuizAnalytics } from '../../api/analyticsApi';
-import QuestionDifficulty from '../../components/charts/QuestionDifficulty';
-import ScoreDistribution from '../../components/charts/ScoreDistribution';
-import PageShell from '../../components/layout/PageShell';
-import Badge from '../../components/ui/Badge';
-import Card from '../../components/ui/Card';
-import EmptyState from '../../components/ui/EmptyState';
-import { SkeletonCardGrid } from '../../components/ui/Skeleton';
-import { useToast } from '../../hooks/useToast';
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { getQuizAnalytics } from "../../api/analyticsApi";
+import QuestionDifficulty from "../../components/charts/QuestionDifficulty";
+import ScoreDistribution from "../../components/charts/ScoreDistribution";
+import PageShell from "../../components/layout/PageShell";
+import Badge from "../../components/ui/Badge";
+import Card from "../../components/ui/Card";
+import EmptyState from "../../components/ui/EmptyState";
+import { SkeletonCardGrid } from "../../components/ui/Skeleton";
+import { useToast } from "../../hooks/useToast";
 import {
   extractApiError,
   formatDateTime,
   formatDurationHuman,
-} from '../../utils/formatters';
+} from "../../utils/formatters";
 
 export default function QuizAnalytics() {
   const { quizId } = useParams();
@@ -30,8 +30,8 @@ export default function QuizAnalytics() {
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [sortField, setSortField] = useState('submitted_at');
-  const [sortDir, setSortDir] = useState('desc');
+  const [sortField, setSortField] = useState("submitted_at");
+  const [sortDir, setSortDir] = useState("desc");
 
   useEffect(() => {
     let active = true;
@@ -40,7 +40,8 @@ export default function QuizAnalytics() {
         if (active) setData(res);
       })
       .catch((err) => {
-        if (active) showToast(extractApiError(err, 'Failed to load analytics.'), 'error');
+        if (active)
+          showToast(extractApiError(err, "Failed to load analytics."), "error");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -55,26 +56,26 @@ export default function QuizAnalytics() {
     const copy = [...data.results];
     copy.sort((a, b) => {
       let cmp = 0;
-      if (sortField === 'student') {
+      if (sortField === "student") {
         cmp = a.student.localeCompare(b.student);
-      } else if (sortField === 'score') {
+      } else if (sortField === "score") {
         cmp = a.score - b.score;
-      } else if (sortField === 'time_taken_seconds') {
+      } else if (sortField === "time_taken_seconds") {
         cmp = a.time_taken_seconds - b.time_taken_seconds;
       } else {
         cmp = new Date(a.submitted_at) - new Date(b.submitted_at);
       }
-      return sortDir === 'asc' ? cmp : -cmp;
+      return sortDir === "asc" ? cmp : -cmp;
     });
     return copy;
   }, [data, sortField, sortDir]);
 
   const toggleSort = (field) => {
     if (sortField === field) {
-      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
     } else {
       setSortField(field);
-      setSortDir('desc');
+      setSortDir("desc");
     }
   };
 
@@ -113,7 +114,9 @@ export default function QuizAnalytics() {
                   <span>Attempts</span>
                   <Users size={16} />
                 </div>
-                <div className="font-mono-num fw-bold fs-3">{data.total_attempts}</div>
+                <div className="font-mono-num fw-bold fs-3">
+                  {data.total_attempts}
+                </div>
               </Card>
             </div>
             <div className="col-6 col-md-4 col-xl">
@@ -133,7 +136,9 @@ export default function QuizAnalytics() {
                   <span>Highest</span>
                   <TrendingUp size={16} />
                 </div>
-                <div className="font-mono-num fw-bold fs-3">{data.highest}%</div>
+                <div className="font-mono-num fw-bold fs-3">
+                  {data.highest}%
+                </div>
               </Card>
             </div>
             <div className="col-6 col-md-6 col-xl">
@@ -151,7 +156,9 @@ export default function QuizAnalytics() {
                   <span>Pass Rate</span>
                   <CheckCircle2 size={16} />
                 </div>
-                <div className="font-mono-num fw-bold fs-3">{data.pass_rate}%</div>
+                <div className="font-mono-num fw-bold fs-3">
+                  {data.pass_rate}%
+                </div>
               </Card>
             </div>
           </div>
@@ -179,7 +186,8 @@ export default function QuizAnalytics() {
                   <Card className="h-100">
                     <h2 className="h5 mb-1">Per-Question Accuracy</h2>
                     <p className="small text-body-secondary mb-3">
-                      Percentage of students who answered each question correctly
+                      Percentage of students who answered each question
+                      correctly
                     </p>
                     <QuestionDifficulty data={data.question_difficulty} />
                   </Card>
@@ -188,7 +196,9 @@ export default function QuizAnalytics() {
 
               {/* Student Results Table */}
               <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-                <h2 className="h4 m-0">Student Results ({sortedResults.length})</h2>
+                <h2 className="h4 m-0">
+                  Student Results ({sortedResults.length})
+                </h2>
                 <div className="d-flex d-md-none gap-2">
                   <select
                     className="form-select form-select-sm"
@@ -206,12 +216,12 @@ export default function QuizAnalytics() {
 
               <div className="d-none d-md-block qf-card overflow-hidden">
                 <table className="table align-middle m-0">
-                  <thead style={{ backgroundColor: 'var(--paper)' }}>
+                  <thead style={{ backgroundColor: "var(--paper)" }}>
                     <tr className="border-bottom border-2 border-dark">
                       <th className="py-3 ps-4">
                         <button
                           type="button"
-                          onClick={() => toggleSort('student')}
+                          onClick={() => toggleSort("student")}
                           className="btn btn-link text-dark fw-bold text-decoration-none p-0 d-inline-flex align-items-center gap-1"
                         >
                           Student <ArrowDownUp size={14} />
@@ -220,7 +230,7 @@ export default function QuizAnalytics() {
                       <th className="py-3">
                         <button
                           type="button"
-                          onClick={() => toggleSort('score')}
+                          onClick={() => toggleSort("score")}
                           className="btn btn-link text-dark fw-bold text-decoration-none p-0 d-inline-flex align-items-center gap-1"
                         >
                           Score <ArrowDownUp size={14} />
@@ -230,7 +240,7 @@ export default function QuizAnalytics() {
                       <th className="py-3">
                         <button
                           type="button"
-                          onClick={() => toggleSort('time_taken_seconds')}
+                          onClick={() => toggleSort("time_taken_seconds")}
                           className="btn btn-link text-dark fw-bold text-decoration-none p-0 d-inline-flex align-items-center gap-1"
                         >
                           Time Taken <ArrowDownUp size={14} />
@@ -239,7 +249,7 @@ export default function QuizAnalytics() {
                       <th className="py-3 pe-4">
                         <button
                           type="button"
-                          onClick={() => toggleSort('submitted_at')}
+                          onClick={() => toggleSort("submitted_at")}
                           className="btn btn-link text-dark fw-bold text-decoration-none p-0 d-inline-flex align-items-center gap-1"
                         >
                           Submitted At <ArrowDownUp size={14} />
@@ -249,14 +259,17 @@ export default function QuizAnalytics() {
                   </thead>
                   <tbody>
                     {sortedResults.map((r, idx) => (
-                      <tr key={r.attempt_id || idx} className="border-bottom border-dark">
+                      <tr
+                        key={r.attempt_id || idx}
+                        className="border-bottom border-dark"
+                      >
                         <td className="ps-4 py-3 fw-bold">{r.student}</td>
                         <td className="font-mono-num fw-bold">
                           {r.score}/{r.total} ({r.percentage}%)
                         </td>
                         <td>
-                          <Badge tone={r.passed ? 'mint' : 'rose'}>
-                            {r.passed ? 'Passed' : 'Failed'}
+                          <Badge tone={r.passed ? "mint" : "rose"}>
+                            {r.passed ? "Passed" : "Failed"}
                           </Badge>
                         </td>
                         <td className="font-mono-num small">
@@ -277,7 +290,7 @@ export default function QuizAnalytics() {
                   <Card key={r.attempt_id || idx} padding="p-3">
                     <div className="d-flex justify-content-between align-items-center mb-2">
                       <span className="fw-bold">{r.student}</span>
-                      <Badge tone={r.passed ? 'mint' : 'rose'}>
+                      <Badge tone={r.passed ? "mint" : "rose"}>
                         {r.percentage}%
                       </Badge>
                     </div>
@@ -302,4 +315,3 @@ export default function QuizAnalytics() {
     </PageShell>
   );
 }
-

@@ -1,12 +1,17 @@
-import { useCallback, useEffect, useState } from 'react';
-import { fetchCurrentUser, loginUser, logoutUser, registerUser } from '../api/authApi';
+import { useCallback, useEffect, useState } from "react";
+import {
+  fetchCurrentUser,
+  loginUser,
+  logoutUser,
+  registerUser,
+} from "../api/authApi";
 import {
   clearStoredAuth,
   getStoredToken,
   getStoredUser,
   setStoredAuth,
-} from '../api/client';
-import { AuthContext } from './contexts';
+} from "../api/client";
+import { AuthContext } from "./contexts";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => getStoredUser());
@@ -47,11 +52,11 @@ export function AuthProvider({ children }) {
     };
   }, [clearSession]);
 
-  // Listen for 401 responses emitted by Axios interceptor
+  // Listen for 401 responses emitted by fetch wrapper
   useEffect(() => {
     const onUnauthorized = () => clearSession();
-    window.addEventListener('qf:unauthorized', onUnauthorized);
-    return () => window.removeEventListener('qf:unauthorized', onUnauthorized);
+    window.addEventListener("qf:unauthorized", onUnauthorized);
+    return () => window.removeEventListener("qf:unauthorized", onUnauthorized);
   }, [clearSession]);
 
   const login = useCallback(async (credentials) => {
@@ -64,10 +69,14 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (payload) => {
     const data = await registerUser(payload);
-    setStoredAuth(data.token, data.user);
-    setToken(data.token);
-    setUser(data.user);
-    return data.user;
+    return data;
+  }, []);
+
+  const refreshUser = useCallback(async () => {
+    const fresh = await fetchCurrentUser();
+    setUser(fresh);
+    setStoredAuth(getStoredToken(), fresh);
+    return fresh;
   }, []);
 
   const logout = useCallback(async () => {
@@ -90,10 +99,10 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        refreshUser,
       }}
     >
       {children}
     </AuthContext.Provider>
   );
 }
-

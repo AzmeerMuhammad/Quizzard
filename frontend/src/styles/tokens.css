@@ -1,23 +1,23 @@
 :root {
   /* Core Palette (solid values only — no gradients) */
-  --paper: #F6F1E7;
-  --surface: #FFFFFF;
-  --ink: #16161D;
-  --ink-soft: #5A5A66;
-  --primary: #2F5BFF;
-  --primary-ink: #FFFFFF;
-  --accent: #FF6B4A;
-  --sun: #FFC83D;
-  --mint: #2BB594;
-  --rose: #E5484D;
-  --lilac: #D9D3FF;
-  --peach: #FFD9CC;
-  --sky: #CFE0FF;
+  --paper: #f6f1e7;
+  --surface: #ffffff;
+  --ink: #16161d;
+  --ink-soft: #5a5a66;
+  --primary: #2f5bff;
+  --primary-ink: #ffffff;
+  --accent: #ff6b4a;
+  --sun: #ffc83d;
+  --mint: #2bb594;
+  --rose: #e5484d;
+  --lilac: #d9d3ff;
+  --peach: #ffd9cc;
+  --sky: #cfe0ff;
 
   /* Typography */
-  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Fluid Type Scale */
   --text-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
@@ -43,4 +43,3 @@
   /* Motion */
   --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-

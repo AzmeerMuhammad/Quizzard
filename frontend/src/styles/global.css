@@ -10,7 +10,12 @@
     overflow-x: hidden;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-display);
     font-weight: 800;
     letter-spacing: -0.025em;
@@ -45,7 +50,9 @@
   border: var(--border-ink);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
-  transition: transform 0.16s var(--ease-snappy), box-shadow 0.16s var(--ease-snappy);
+  transition:
+    transform 0.16s var(--ease-snappy),
+    box-shadow 0.16s var(--ease-snappy);
 }
 
 .qf-card-interactive:hover {
@@ -70,7 +77,7 @@
 }
 
 .qf-tint-mint {
-  background-color: #D7F5ED;
+  background-color: #d7f5ed;
 }
 
 .qf-tint-paper {
@@ -93,7 +100,10 @@
   box-shadow: var(--shadow-md);
   cursor: pointer;
   text-decoration: none;
-  transition: transform 0.12s var(--ease-snappy), box-shadow 0.12s var(--ease-snappy), background-color 0.12s ease;
+  transition:
+    transform 0.12s var(--ease-snappy),
+    box-shadow 0.12s var(--ease-snappy),
+    background-color 0.12s ease;
   user-select: none;
 }
 
@@ -135,7 +145,7 @@
 
 .qf-btn-rose {
   background-color: var(--rose);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .qf-btn-surface {
@@ -209,7 +219,10 @@
   box-shadow: 3px 3px 0 var(--ink);
   font-weight: 500;
   cursor: pointer;
-  transition: transform 0.14s var(--ease-snappy), box-shadow 0.14s var(--ease-snappy), background-color 0.14s ease;
+  transition:
+    transform 0.14s var(--ease-snappy),
+    box-shadow 0.14s var(--ease-snappy),
+    background-color 0.14s ease;
 }
 
 .qf-option-btn:hover {
@@ -227,7 +240,8 @@
 
 /* Timer Urgent Pulse */
 @keyframes qf-pulse {
-  0%, 100% {
+  0%,
+  100% {
     transform: scale(1);
   }
   50% {
@@ -257,11 +271,12 @@
 
 /* Skeleton Loader Pulse (solid tint transition, no gradient shimmer) */
 @keyframes qf-skeleton-blink {
-  0%, 100% {
-    background-color: #E7E0D3;
+  0%,
+  100% {
+    background-color: #e7e0d3;
   }
   50% {
-    background-color: #D8CFC0;
+    background-color: #d8cfc0;
   }
 }
 
@@ -341,4 +356,3 @@
     transition-duration: 0.01ms !important;
   }
 }
-

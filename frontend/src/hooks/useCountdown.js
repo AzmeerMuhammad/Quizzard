@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from "react";
 
 /**
  * Computes remaining seconds from an absolute server deadline timestamp
  * instead of decrementing a counter, so tab throttling and page refreshes
  * never cause timer drift.
  */
-export function useCountdown(deadlineISO, serverTimeISO = null, onExpire = null) {
+export function useCountdown(
+  deadlineISO,
+  serverTimeISO = null,
+  onExpire = null,
+) {
   const offsetMs = useMemo(() => {
     if (!serverTimeISO) return 0;
     const serverMs = new Date(serverTimeISO).getTime();
@@ -32,7 +36,7 @@ export function useCountdown(deadlineISO, serverTimeISO = null, onExpire = null)
       setSecondsLeft(remaining);
       if (remaining <= 0 && !expiredNotified) {
         expiredNotified = true;
-        if (typeof onExpire === 'function') onExpire();
+        if (typeof onExpire === "function") onExpire();
       }
     };
 
@@ -49,4 +53,3 @@ export function useCountdown(deadlineISO, serverTimeISO = null, onExpire = null)
     isUrgent: secondsLeft > 0 && secondsLeft <= 60,
   };
 }
-

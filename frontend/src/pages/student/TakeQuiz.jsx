@@ -6,26 +6,26 @@ import {
   Flag,
   Grid,
   Send,
-} from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+} from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   getAttempt,
   saveAttemptAnswer,
   submitAttempt,
-} from '../../api/attemptApi';
-import PageShell from '../../components/layout/PageShell';
-import QuestionPalette from '../../components/quiz/QuestionPalette';
-import TimerRing from '../../components/quiz/TimerRing';
-import Badge from '../../components/ui/Badge';
-import Button from '../../components/ui/Button';
-import Card from '../../components/ui/Card';
-import Modal from '../../components/ui/Modal';
-import ProgressBar from '../../components/ui/ProgressBar';
-import { SkeletonCardGrid } from '../../components/ui/Skeleton';
-import { useCountdown } from '../../hooks/useCountdown';
-import { useToast } from '../../hooks/useToast';
-import { extractApiError } from '../../utils/formatters';
+} from "../../api/attemptApi";
+import PageShell from "../../components/layout/PageShell";
+import QuestionPalette from "../../components/quiz/QuestionPalette";
+import TimerRing from "../../components/quiz/TimerRing";
+import Badge from "../../components/ui/Badge";
+import Button from "../../components/ui/Button";
+import Card from "../../components/ui/Card";
+import Modal from "../../components/ui/Modal";
+import ProgressBar from "../../components/ui/ProgressBar";
+import { SkeletonCardGrid } from "../../components/ui/Skeleton";
+import { useCountdown } from "../../hooks/useCountdown";
+import { useToast } from "../../hooks/useToast";
+import { extractApiError } from "../../utils/formatters";
 
 export default function TakeQuiz() {
   const { attemptId } = useParams();
@@ -33,7 +33,9 @@ export default function TakeQuiz() {
   const navigate = useNavigate();
   const { showToast } = useToast();
 
-  const [attempt, setAttempt] = useState(location.state?.initialAttempt || null);
+  const [attempt, setAttempt] = useState(
+    location.state?.initialAttempt || null,
+  );
   const [loading, setLoading] = useState(!location.state?.initialAttempt);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answersMap, setAnswersMap] = useState({});
@@ -44,10 +46,11 @@ export default function TakeQuiz() {
   const [showMobilePalette, setShowMobilePalette] = useState(false);
 
   const autoSubmitFired = useRef(false);
+  const pendingSaves = useRef(Promise.resolve());
 
   const hydrateAttempt = useCallback(
     (data) => {
-      if (data.status !== 'in_progress') {
+      if (data.status !== "in_progress") {
         navigate(`/student/results/${data.id}`, { replace: true });
         return;
       }
@@ -60,7 +63,7 @@ export default function TakeQuiz() {
       });
       setAnswersMap(map);
     },
-    [navigate]
+    [navigate],
   );
 
   // Always fetch fresh attempt state on mount/refresh so deadline and saved answers match server
@@ -72,8 +75,11 @@ export default function TakeQuiz() {
       })
       .catch((err) => {
         if (active) {
-          showToast(extractApiError(err, 'Unable to load quiz attempt.'), 'error');
-          navigate('/student/quizzes', { replace: true });
+          showToast(
+            extractApiError(err, "Unable to load quiz attempt."),
+            "error",
+          );
+          navigate("/student/quizzes", { replace: true });
         }
       })
       .finally(() => {
@@ -89,18 +95,25 @@ export default function TakeQuiz() {
       if (submitting) return;
       setSubmitting(true);
       try {
+        await pendingSaves.current;
         await submitAttempt(attemptId);
         showToast(
-          isAuto ? 'Time is up! Your quiz was auto-submitted.' : 'Quiz submitted! Nice one!',
-          isAuto ? 'warning' : 'success'
+          isAuto
+            ? "Time is up! Your quiz was auto-submitted."
+            : "Quiz submitted! Nice one!",
+          isAuto ? "warning" : "success",
         );
         navigate(`/student/results/${attemptId}`, { replace: true });
       } catch (err) {
-        showToast(extractApiError(err, 'Submission failed. Retrying...'), 'error');
+        showToast(
+          extractApiError(err, "Submission failed. Retrying..."),
+          "error",
+        );
+        autoSubmitFired.current = false;
         setSubmitting(false);
       }
     },
-    [attemptId, navigate, showToast, submitting]
+    [attemptId, navigate, showToast, submitting],
   );
 
   const handleExpire = useCallback(() => {
@@ -112,26 +125,54 @@ export default function TakeQuiz() {
   const { secondsLeft, isWarning, isUrgent } = useCountdown(
     attempt?.deadline,
     attempt?.server_time,
-    handleExpire
+    handleExpire,
   );
 
   const questions = attempt?.questions || [];
   const currentQuestion = questions[currentIdx];
 
   const handleSelectOption = async (questionId, optionId) => {
+    if (submitting || secondsLeft <= 0) return;
+    const previousOption = answersMap[questionId];
     setAnswersMap((prev) => ({ ...prev, [questionId]: optionId }));
     setSaving(true);
     try {
-      await saveAttemptAnswer(attemptId, {
-        question_id: questionId,
-        selected_option_id: optionId,
-      });
+      const save = pendingSaves.current
+        .catch(() => {})
+        .then(() =>
+          saveAttemptAnswer(attemptId, {
+            question_id: questionId,
+            selected_option_id: optionId,
+          }),
+        );
+      pendingSaves.current = save;
+      await save;
     } catch (err) {
-      showToast(extractApiError(err, 'Could not autosave answer.'), 'error');
+      setAnswersMap((prev) => {
+        if (prev[questionId] !== optionId) return prev;
+        const next = { ...prev };
+        if (previousOption) next[questionId] = previousOption;
+        else delete next[questionId];
+        return next;
+      });
+      showToast(
+        extractApiError(
+          err,
+          "Could not autosave answer. Select it again to retry.",
+        ),
+        "error",
+      );
     } finally {
       setSaving(false);
     }
   };
+
+  useEffect(() => {
+    if (attempt && secondsLeft === 0 && !submitting) {
+      const retry = setTimeout(handleExpire, 2000);
+      return () => clearTimeout(retry);
+    }
+  }, [attempt, secondsLeft, submitting, handleExpire]);
 
   const toggleFlag = (questionId) => {
     setFlaggedSet((prev) => {
@@ -146,18 +187,22 @@ export default function TakeQuiz() {
   useEffect(() => {
     if (!currentQuestion || submitModalOpen) return;
     const onKeyDown = (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")
+        return;
       const num = Number(e.key);
       if (num >= 1 && num <= currentQuestion.options.length) {
-        handleSelectOption(currentQuestion.id, currentQuestion.options[num - 1].id);
-      } else if (e.key === 'ArrowRight' && currentIdx < questions.length - 1) {
+        handleSelectOption(
+          currentQuestion.id,
+          currentQuestion.options[num - 1].id,
+        );
+      } else if (e.key === "ArrowRight" && currentIdx < questions.length - 1) {
         setCurrentIdx((i) => i + 1);
-      } else if (e.key === 'ArrowLeft' && currentIdx > 0) {
+      } else if (e.key === "ArrowLeft" && currentIdx > 0) {
         setCurrentIdx((i) => i - 1);
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentQuestion, currentIdx, questions.length, submitModalOpen]);
 
@@ -178,10 +223,10 @@ export default function TakeQuiz() {
       {/* Sticky Top Quiz Bar (mobile-first) */}
       <div
         className="sticky-top py-2 mb-4 border-bottom border-2 border-dark"
-        style={{ backgroundColor: 'var(--paper)', top: '64px', zIndex: 1020 }}
+        style={{ backgroundColor: "var(--paper)", top: "64px", zIndex: 1020 }}
       >
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
-          <div className="flex-grow-1" style={{ minWidth: '180px' }}>
+          <div className="flex-grow-1" style={{ minWidth: "180px" }}>
             <div className="d-flex align-items-center gap-2 mb-1">
               <span className="font-display fw-bold text-truncate">
                 {attempt.quiz_title}
@@ -241,8 +286,10 @@ export default function TakeQuiz() {
                     Question {currentIdx + 1} / {questions.length}
                   </Badge>
                   <Badge tone="neutral">
-                    <span className="font-mono-num">{currentQuestion.marks}</span>{' '}
-                    {currentQuestion.marks === 1 ? 'mark' : 'marks'}
+                    <span className="font-mono-num">
+                      {currentQuestion.marks}
+                    </span>{" "}
+                    {currentQuestion.marks === 1 ? "mark" : "marks"}
                   </Badge>
                 </div>
 
@@ -251,15 +298,28 @@ export default function TakeQuiz() {
                   onClick={() => toggleFlag(currentQuestion.id)}
                   aria-pressed={flaggedSet.has(currentQuestion.id)}
                   className={`qf-btn qf-btn-sm ${
-                    flaggedSet.has(currentQuestion.id) ? 'qf-btn-sun' : 'qf-btn-surface'
+                    flaggedSet.has(currentQuestion.id)
+                      ? "qf-btn-sun"
+                      : "qf-btn-surface"
                   }`}
                 >
                   <Flag size={15} />
-                  {flaggedSet.has(currentQuestion.id) ? 'Flagged' : 'Flag for review'}
+                  {flaggedSet.has(currentQuestion.id)
+                    ? "Flagged"
+                    : "Flag for review"}
                 </button>
               </div>
 
-              <h2 className="h3 mb-4">{currentQuestion.text}</h2>
+              <h2 className="h3 mb-4">
+                {currentQuestion.image && (
+                  <img
+                    className="question-image"
+                    src={currentQuestion.image}
+                    alt="Question illustration"
+                  />
+                )}
+                {currentQuestion.text}
+              </h2>
 
               <div
                 role="radiogroup"
@@ -275,24 +335,31 @@ export default function TakeQuiz() {
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
-                      onClick={() => handleSelectOption(currentQuestion.id, opt.id)}
-                      className={`qf-option-btn ${isSelected ? 'selected' : ''}`}
+                      disabled={submitting || secondsLeft <= 0}
+                      onClick={() =>
+                        handleSelectOption(currentQuestion.id, opt.id)
+                      }
+                      className={`qf-option-btn ${isSelected ? "selected" : ""}`}
                     >
                       <span
                         className="d-inline-flex align-items-center justify-content-center font-mono-num fw-bold flex-shrink-0"
                         style={{
-                          width: '34px',
-                          height: '34px',
-                          backgroundColor: isSelected ? 'var(--ink)' : 'var(--paper)',
-                          color: isSelected ? '#FFFFFF' : 'var(--ink)',
-                          border: '2px solid var(--ink)',
-                          borderRadius: '8px',
+                          width: "34px",
+                          height: "34px",
+                          backgroundColor: isSelected
+                            ? "var(--ink)"
+                            : "var(--paper)",
+                          color: isSelected ? "#FFFFFF" : "var(--ink)",
+                          border: "2px solid var(--ink)",
+                          borderRadius: "8px",
                         }}
                       >
                         {letter}
                       </span>
                       <span className="flex-grow-1">{opt.text}</span>
-                      {isSelected && <CheckCircle2 size={20} strokeWidth={2.5} />}
+                      {isSelected && (
+                        <CheckCircle2 size={20} strokeWidth={2.5} />
+                      )}
                     </button>
                   );
                 })}
@@ -313,7 +380,9 @@ export default function TakeQuiz() {
                     <Button
                       variant="primary"
                       onClick={() =>
-                        setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))
+                        setCurrentIdx((i) =>
+                          Math.min(questions.length - 1, i + 1),
+                        )
                       }
                     >
                       Next
@@ -353,7 +422,8 @@ export default function TakeQuiz() {
             Submit Quiz
           </Button>
           <p className="small text-body-secondary text-center m-0">
-            Tip: Use keys <kbd>1</kbd>–<kbd>6</kbd> or arrow keys to navigate fast.
+            Tip: Use keys <kbd>1</kbd>–<kbd>6</kbd> or arrow keys to navigate
+            fast.
           </p>
         </div>
       </div>
@@ -385,7 +455,7 @@ export default function TakeQuiz() {
         <div className="d-flex flex-column gap-3">
           <div className="d-flex gap-2 flex-wrap">
             <Badge tone="mint">{answeredCount} Answered</Badge>
-            <Badge tone={unansweredCount > 0 ? 'rose' : 'neutral'}>
+            <Badge tone={unansweredCount > 0 ? "rose" : "neutral"}>
               {unansweredCount} Unanswered
             </Badge>
             {flaggedSet.size > 0 && (
@@ -395,11 +465,11 @@ export default function TakeQuiz() {
           {unansweredCount > 0 && (
             <div
               className="p-3 rounded-3 border border-2 border-dark d-flex align-items-center gap-2 small fw-bold"
-              style={{ backgroundColor: 'var(--peach)' }}
+              style={{ backgroundColor: "var(--peach)" }}
             >
               <AlertTriangle size={18} />
               You still have {unansweredCount} unanswered question
-              {unansweredCount === 1 ? '' : 's'}.
+              {unansweredCount === 1 ? "" : "s"}.
             </div>
           )}
           <p className="small text-body-secondary m-0">
@@ -410,4 +480,3 @@ export default function TakeQuiz() {
     </PageShell>
   );
 }
-

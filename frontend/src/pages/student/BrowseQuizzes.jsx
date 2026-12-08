@@ -1,21 +1,21 @@
-import { Search } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { getStudentQuizzes } from '../../api/quizApi';
-import PageShell from '../../components/layout/PageShell';
-import QuizCard from '../../components/quiz/QuizCard';
-import Badge from '../../components/ui/Badge';
-import EmptyState from '../../components/ui/EmptyState';
-import { SkeletonCardGrid } from '../../components/ui/Skeleton';
-import { useToast } from '../../hooks/useToast';
-import { extractApiError } from '../../utils/formatters';
+import { Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { getStudentQuizzes } from "../../api/quizApi";
+import PageShell from "../../components/layout/PageShell";
+import QuizCard from "../../components/quiz/QuizCard";
+import Badge from "../../components/ui/Badge";
+import EmptyState from "../../components/ui/EmptyState";
+import { SkeletonCardGrid } from "../../components/ui/Skeleton";
+import { useToast } from "../../hooks/useToast";
+import { extractApiError } from "../../utils/formatters";
 
 export default function BrowseQuizzes() {
   const { showToast } = useToast();
   const [quizzes, setQuizzes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [subject, setSubject] = useState('All');
-  const [sortBy, setSortBy] = useState('newest');
+  const [search, setSearch] = useState("");
+  const [subject, setSubject] = useState("All");
+  const [sortBy, setSortBy] = useState("newest");
 
   useEffect(() => {
     let active = true;
@@ -25,7 +25,8 @@ export default function BrowseQuizzes() {
         if (active) setQuizzes(res);
       })
       .catch((err) => {
-        if (active) showToast(extractApiError(err, 'Failed to fetch quizzes.'), 'error');
+        if (active)
+          showToast(extractApiError(err, "Failed to fetch quizzes."), "error");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -37,25 +38,25 @@ export default function BrowseQuizzes() {
 
   const subjects = useMemo(() => {
     const set = new Set(quizzes.map((q) => q.subject).filter(Boolean));
-    return ['All', ...Array.from(set)];
+    return ["All", ...Array.from(set)];
   }, [quizzes]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     const list = quizzes.filter((q) => {
-      const matchesSubject = subject === 'All' || q.subject === subject;
+      const matchesSubject = subject === "All" || q.subject === subject;
       const matchesSearch =
         !term ||
         q.title.toLowerCase().includes(term) ||
         q.subject.toLowerCase().includes(term) ||
-        (q.description || '').toLowerCase().includes(term);
+        (q.description || "").toLowerCase().includes(term);
       return matchesSubject && matchesSearch;
     });
 
-    if (sortBy === 'duration_asc') {
+    if (sortBy === "duration_asc") {
       return [...list].sort((a, b) => a.duration_minutes - b.duration_minutes);
     }
-    if (sortBy === 'marks_desc') {
+    if (sortBy === "marks_desc") {
       return [...list].sort((a, b) => b.total_marks - a.total_marks);
     }
     return list;
@@ -69,7 +70,8 @@ export default function BrowseQuizzes() {
         </Badge>
         <h1 className="h2 mb-1">Browse Published Quizzes</h1>
         <p className="small text-body-secondary m-0">
-          Pick a quiz, read the instructions, and beat the clock. Remember: one attempt per quiz.
+          Pick a quiz, read the instructions, and beat the clock. Remember: one
+          attempt per quiz.
         </p>
       </div>
 
@@ -114,7 +116,7 @@ export default function BrowseQuizzes() {
               type="button"
               onClick={() => setSubject(sub)}
               className={`qf-btn qf-btn-sm ${
-                subject === sub ? 'qf-btn-sun' : 'qf-btn-surface'
+                subject === sub ? "qf-btn-sun" : "qf-btn-surface"
               }`}
             >
               {sub}
@@ -134,8 +136,8 @@ export default function BrowseQuizzes() {
               type="button"
               className="qf-btn qf-btn-surface"
               onClick={() => {
-                setSearch('');
-                setSubject('All');
+                setSearch("");
+                setSubject("All");
               }}
             >
               Reset Filters
@@ -154,4 +156,3 @@ export default function BrowseQuizzes() {
     </PageShell>
   );
 }
-

@@ -1,8 +1,8 @@
-import { ArrowLeft, Compass } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import PageShell from '../../components/layout/PageShell';
-import Badge from '../../components/ui/Badge';
-import Card from '../../components/ui/Card';
+import { ArrowLeft, Compass } from "lucide-react";
+import { Link } from "react-router-dom";
+import PageShell from "../../components/layout/PageShell";
+import Badge from "../../components/ui/Badge";
+import Card from "../../components/ui/Card";
 
 export default function NotFound() {
   return (
@@ -14,10 +14,12 @@ export default function NotFound() {
               <Badge tone="sun">404 — Off the syllabus</Badge>
             </div>
             <h1 className="display-3 font-mono-num fw-bold mb-2">404</h1>
-            <h2 className="h3 mb-2">This page wandered out of the exam hall.</h2>
+            <h2 className="h3 mb-2">
+              This page wandered out of the exam hall.
+            </h2>
             <p className="text-body-secondary mb-4">
-              Double-check the URL or head back to the main lobby before the timer
-              starts.
+              Double-check the URL or head back to the main lobby before the
+              timer starts.
             </p>
             <div className="d-flex flex-wrap justify-content-center gap-2">
               <Link to="/" className="qf-btn qf-btn-primary">
@@ -35,4 +37,3 @@ export default function NotFound() {
     </PageShell>
   );
 }
-
