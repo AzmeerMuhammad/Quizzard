@@ -1,4 +1,4 @@
-from concurrent.futures import ThreadPoolExecutor
+﻿from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from django.db import connections
 from django.test import TransactionTestCase
@@ -52,7 +52,7 @@ class SQLiteConcurrencyTests(TransactionTestCase):
 
     def test_simultaneous_start_save_submit_and_single_notification(self):
         if str(connections["default"].settings_dict["NAME"]).startswith("file:memory"):
-            self.skipTest("Use --settings=config.test_settings for SQLite concurrency.")
+            self.skipTest("Use --settings=config.settings_test for SQLite concurrency.")
         results = self.parallel("post", f"/api/quizzes/{self.quiz.pk}/start/")
         self.assertEqual(sorted(r[0] for r in results), [200, 201])
         self.assertEqual(Attempt.objects.count(), 1)

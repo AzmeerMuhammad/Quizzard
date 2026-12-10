@@ -1,4 +1,4 @@
-# Quizzard Backend
+﻿# Quizzard Backend
 
 Django 5 + Django REST Framework API powering Quizzard.
 
@@ -22,7 +22,7 @@ SQLite is the only database, stored in `db.sqlite3`. Run migrations before start
 
 The default console email backend prints new users' verification links in this terminal; users must verify before login. SMTP settings and the optional server-only `GEMINI_API_KEY` / `GEMINI_MODEL` are documented in `.env.example`. Without a key the frontend hides generation. Recommendations remain available without any external service.
 
-See the root README for demo credentials and viva notes. `seed_demo_data` creates verified demo users, quizzes, sample results and publication/submission notifications. For file-backed SQLite concurrency coverage run `python manage.py test --settings=config.test_settings --noinput`.
+See the root README for demo credentials and viva notes. `seed_demo_data` creates verified demo users, quizzes, sample results and publication/submission notifications. For file-backed SQLite concurrency coverage run `python manage.py test --settings=config.settings_test --noinput`.
 
 ## Run, Migrate, Seed & Test
 
