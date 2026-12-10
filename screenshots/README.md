@@ -12,8 +12,6 @@ Capture your real running app. These names match the root README. Check layouts 
 - [ ] `result.png` — score and question review
 - [ ] `teacher-dashboard.png`
 - [ ] `quiz-builder.png` — cover and question image controls
-- [ ] `ai-modal.png` — editable drafts, after configuring Gemini
-- [ ] `csv-import.png` — preview and per-row validation
 - [ ] `analytics.png`
 - [ ] `notification-panel.png`
 - [ ] `profile.png`
