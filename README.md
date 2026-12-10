@@ -6,8 +6,8 @@ Quizzard is an online quiz and exam platform: teachers build timed assessments, 
 
 ## Team
 
-- Member 1: ____
-- Member 2: ____
+- Member 1: Muhammad Azmeer Farhan
+- Member 2: Moadil Rehman
 
 ## Stack
 
