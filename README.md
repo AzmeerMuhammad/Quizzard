@@ -70,7 +70,7 @@ python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test
 # File-backed SQLite tests include concurrent requests across separate connections:
-python manage.py test --settings=config.test_settings --noinput
+python manage.py test --settings=config.settings_test --noinput
 python manage.py close_expired_attempts
 ```
 
@@ -81,7 +81,7 @@ npm run test
 npm run build
 ```
 
-See [VALIDATION.md](VALIDATION.md) for verified coverage and the outstanding manual checks. File-backed tests use `/tmp/quizzard-test.sqlite3`; set `QUIZZARD_TEST_DB` to a disposable path when needed. The default in-memory test suite skips the file-lock concurrency test.
+See [VALIDATION.md](VALIDATION.md) for verified coverage and the outstanding manual checks. File-backed tests use `backend/test_db.sqlite3`; set `QUIZZARD_TEST_DB` to a disposable path when needed. The default in-memory test suite skips the file-lock concurrency test.
 
 ## Screenshots
 

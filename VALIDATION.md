@@ -50,7 +50,7 @@ The HTTP smoke run used existing demo accounts and did not create/change quizzes
 - **Browser rendering at 360, 768, 1024 and 1440 px is unverified.** The CUA browser tool returned “The browser access host is unavailable.” Source fixes and render tests cannot establish actual visual appearance, lack of every possible overlap, keyboard interaction, focus behavior or mobile scrolling. No screenshots were fabricated.
 - **Real inbox delivery is unverified.** `manage.py check_email` confirms the current setup is console mode with a local frontend URL. Configure SMTP credentials, an authorized sender and the public frontend URL, restart Django, and send a diagnostic message. Instructions: [backend email setup](backend/README.md#make-verification-email-reach-real-users).
 - Live Gemini generation still requires a configured server key and an available model. Automated tests mock its HTTP responses; no live paid call was made.
-- Team names and the requested submission screenshots remain the student's placeholders. No public deployment or Git push was performed.
+- Team names and the requested submission screenshots remain the student's placeholders. No public deployment was performed.
 
 ## Repeatable checks
 
@@ -58,11 +58,11 @@ The HTTP smoke run used existing demo accounts and did not create/change quizzes
 cd backend
 .venv/bin/python manage.py check
 .venv/bin/python manage.py makemigrations --check --dry-run
-.venv/bin/python manage.py test --settings=config.test_settings --noinput
+.venv/bin/python manage.py test --settings=config.settings_test --noinput
 .venv/bin/python manage.py check_email
 ```
 
-The file-backed test database defaults to `/tmp/quizzard-test.sqlite3`; `QUIZZARD_TEST_DB` can select another disposable path. Tests use captured email, not real recipients.
+The file-backed test database defaults to `backend/test_db.sqlite3`; `QUIZZARD_TEST_DB` can select another disposable path. Tests use captured email, not real recipients.
 
 ```bash
 cd frontend
