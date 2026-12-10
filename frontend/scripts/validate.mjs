@@ -9,7 +9,7 @@ globalThis.localStorage = {
 };
 globalThis.window = { dispatchEvent: () => {} };
 const server = await createServer({
-  server: { middlewareMode: true },
+  server: { middlewareMode: true, hmr: false, ws: false },
   appType: "custom",
 });
 let checks = 0;
@@ -229,6 +229,55 @@ try {
       ),
     );
     check(renderToString(tree).length > 0, "Page render: " + pageName);
+  }
+  const { default: Card } = await server.ssrLoadModule(
+    "/src/components/ui/Card.jsx",
+  );
+  const compactCard = renderToString(
+    React.createElement(Card, { className: "p-0" }, "Content"),
+  );
+  check(
+    !compactCard.includes("p-4"),
+    "Caller padding must override the Card default.",
+  );
+  const { default: QuizCard } = await server.ssrLoadModule(
+    "/src/components/quiz/QuizCard.jsx",
+  );
+  for (const [status, path] of [
+    ["available", "/student/quizzes/7"],
+    ["in_progress", "/student/attempt/9"],
+    ["completed", "/student/results/9"],
+    ["expired", "/student/quizzes/7"],
+    ["upcoming", "/student/quizzes/7"],
+  ]) {
+    const markup = renderToString(
+      React.createElement(
+        StaticRouter,
+        { location: "/student" },
+        React.createElement(QuizCard, {
+          quiz: {
+            id: 7,
+            title: "A long quiz title that must wrap inside its card",
+            subject: "Computer science",
+            my_status: status,
+            my_attempt_id: 9,
+            question_count: 4,
+            duration_minutes: 10,
+            total_marks: 4,
+            teacher_name: "Teacher",
+          },
+          reason: "A subject to explore",
+        }),
+      ),
+    );
+    check(
+      markup.includes(`href="${path}"`),
+      "Card action routes correctly for " + status,
+    );
+    check(
+      markup.includes("quiz-card-reason") && !markup.includes("h-100"),
+      "Recommendations stay inside an intrinsic-height card: " + status,
+    );
   }
   console.log(`${checks} frontend adapter/mock/render checks passed.`);
 } finally {

@@ -13,8 +13,8 @@ export default function Profile() {
   const { showToast } = useToast();
   return (
     <PageShell>
-      <Card className="p-4">
-        <h1>Your profile</h1>
+      <Card className="qf-auth-panel">
+        <h1 className="h2">Your profile</h1>
         <p>
           {user.email} · {user.role}
         </p>

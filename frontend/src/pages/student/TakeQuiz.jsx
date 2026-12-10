@@ -221,10 +221,7 @@ export default function TakeQuiz() {
   return (
     <PageShell>
       {/* Sticky Top Quiz Bar (mobile-first) */}
-      <div
-        className="sticky-top py-2 mb-4 border-bottom border-2 border-dark"
-        style={{ backgroundColor: "var(--paper)", top: "64px", zIndex: 1020 }}
-      >
+      <div className="qf-quiz-toolbar sticky-top py-2 mb-4 border-bottom">
         <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
           <div className="flex-grow-1" style={{ minWidth: "180px" }}>
             <div className="d-flex align-items-center gap-2 mb-1">
@@ -350,7 +347,7 @@ export default function TakeQuiz() {
                             ? "var(--ink)"
                             : "var(--paper)",
                           color: isSelected ? "#FFFFFF" : "var(--ink)",
-                          border: "2px solid var(--ink)",
+                          border: "var(--border-ink)",
                           borderRadius: "8px",
                         }}
                       >

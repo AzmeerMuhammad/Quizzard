@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { formatSecondsClock } from "../../utils/formatters";
 
 /**
- * Circular SVG countdown timer that transitions from primary blue -> sun -> rose,
+ * Circular SVG countdown timer that transitions from green -> amber -> red,
  * pulses gently under 60 seconds, and announces warnings via an ARIA live region.
  */
 export default function TimerRing({
@@ -20,7 +20,7 @@ export default function TimerRing({
   const ringColor = isUrgent
     ? "var(--rose)"
     : isWarning
-      ? "var(--sun)"
+      ? "#a08031"
       : "var(--primary)";
 
   const [announcement, setAnnouncement] = useState("");
@@ -45,13 +45,13 @@ export default function TimerRing({
       }`}
       style={{
         backgroundColor: isUrgent
-          ? "#FFE5E6"
+          ? "#f8e9eb"
           : isWarning
             ? "#FFF5D6"
             : "var(--surface)",
-        border: "2px solid var(--ink)",
+        border: "var(--border-ink)",
         borderRadius: "14px",
-        boxShadow: "3px 3px 0 var(--ink)",
+        boxShadow: "none",
       }}
     >
       <svg width="64" height="64" viewBox="0 0 68 68" aria-hidden="true">

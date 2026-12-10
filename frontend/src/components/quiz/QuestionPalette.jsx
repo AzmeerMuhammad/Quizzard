@@ -43,16 +43,13 @@ export default function QuestionPalette({
               }`}
               className="position-relative d-inline-flex align-items-center justify-content-center font-mono-num fw-bold"
               style={{
-                width: "42px",
-                height: "42px",
+                width: "48px",
+                height: "48px",
                 backgroundColor: bg,
                 color,
-                border: "2px solid var(--ink)",
+                border: "var(--border-ink)",
                 borderRadius: "10px",
-                boxShadow: isCurrent
-                  ? "1px 1px 0 var(--ink)"
-                  : "2px 2px 0 var(--ink)",
-                transform: isCurrent ? "translate(1px, 1px)" : "none",
+                boxShadow: "none",
               }}
             >
               {idx + 1}
@@ -67,7 +64,7 @@ export default function QuestionPalette({
                     height: "18px",
                     backgroundColor: "var(--sun)",
                     color: "var(--ink)",
-                    border: "2px solid var(--ink)",
+                    border: "var(--border-ink)",
                     borderRadius: "50%",
                   }}
                 >

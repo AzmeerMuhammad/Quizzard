@@ -146,9 +146,9 @@ export default function BrowseQuizzes() {
         />
       ) : (
         <div className="row g-3">
-          {filtered.map((quiz, idx) => (
-            <div className="col-12 col-md-6" key={quiz.id}>
-              <QuizCard quiz={quiz} index={idx} />
+          {filtered.map((quiz) => (
+            <div className="col-12 col-md-6 quiz-grid-item" key={quiz.id}>
+              <QuizCard quiz={quiz} />
             </div>
           ))}
         </div>

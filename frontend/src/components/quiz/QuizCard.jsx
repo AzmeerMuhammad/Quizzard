@@ -11,11 +11,8 @@ const STATUS_CONFIG = {
   upcoming: { label: "Opens Soon", tone: "lilac" },
 };
 
-const TINT_ROTATION = ["paper", "sky", "lilac", "peach"];
-
-export default function QuizCard({ quiz, index = 0 }) {
+export default function QuizCard({ quiz, reason }) {
   const status = STATUS_CONFIG[quiz.my_status] || STATUS_CONFIG.available;
-  const headerTint = TINT_ROTATION[index % TINT_ROTATION.length];
 
   const renderAction = () => {
     if (quiz.my_status === "completed" && quiz.my_attempt_id) {
@@ -62,11 +59,8 @@ export default function QuizCard({ quiz, index = 0 }) {
   };
 
   return (
-    <Card
-      interactive
-      className="h-100 d-flex flex-column justify-content-between p-0 overflow-hidden"
-    >
-      <div>
+    <Card interactive padding="" className="quiz-card overflow-hidden">
+      <div className="quiz-card-content">
         {quiz.cover_image && (
           <img
             src={quiz.cover_image}
@@ -75,16 +69,16 @@ export default function QuizCard({ quiz, index = 0 }) {
             className="quiz-cover"
           />
         )}
-        <div
-          className={`px-4 py-3 border-bottom border-2 border-dark d-flex align-items-center justify-content-between gap-2 qf-tint-${headerTint}`}
-        >
+        <div className="quiz-card-header">
           <Badge tone="neutral">{quiz.subject}</Badge>
           <Badge tone={status.tone}>{status.label}</Badge>
         </div>
 
-        <div className="p-4 pb-3">
+        <div className="quiz-card-body">
           <h3 className="h5 mb-2">{quiz.title}</h3>
-          <Badge tone="lilac">{quiz.difficulty || "New"}</Badge>
+          <div className="mb-2">
+            <Badge tone="lilac">{quiz.difficulty || "New"}</Badge>
+          </div>
           <p className="small text-body-secondary mb-3">
             {quiz.description || "Timed assessment with instant auto-grading."}
           </p>
@@ -114,12 +108,15 @@ export default function QuizCard({ quiz, index = 0 }) {
         </div>
       </div>
 
-      <div className="px-4 pb-4 pt-2 d-flex align-items-center justify-content-between gap-2">
+      <div className="quiz-card-footer">
         <span className="small text-body-secondary text-truncate">
           By {quiz.teacher_name}
         </span>
         {renderAction()}
       </div>
+      {reason && (
+        <p className="quiz-card-reason small text-body-secondary">{reason}</p>
+      )}
     </Card>
   );
 }

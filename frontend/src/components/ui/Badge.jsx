@@ -4,7 +4,7 @@ const TONE_MAP = {
   accent: { bg: "var(--accent)", color: "var(--ink)" },
   sun: { bg: "var(--sun)", color: "var(--ink)" },
   mint: { bg: "var(--mint)", color: "var(--ink)" },
-  rose: { bg: "var(--rose)", color: "#FFFFFF" },
+  rose: { bg: "#f8e9eb", color: "var(--rose)" },
   lilac: { bg: "var(--lilac)", color: "var(--ink)" },
   peach: { bg: "var(--peach)", color: "var(--ink)" },
   sky: { bg: "var(--sky)", color: "var(--ink)" },

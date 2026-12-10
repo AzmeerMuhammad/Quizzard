@@ -20,8 +20,8 @@ export default function EmptyState({
           width="68"
           height="54"
           rx="12"
-          fill="#CFE0FF"
-          stroke="#16161D"
+          fill="#edf2ef"
+          stroke="#252c29"
           strokeWidth="2.5"
         />
         <rect
@@ -31,20 +31,20 @@ export default function EmptyState({
           height="50"
           rx="10"
           fill="#FFFFFF"
-          stroke="#16161D"
+          stroke="#252c29"
           strokeWidth="2.5"
         />
         <circle
           cx="48"
           cy="31"
           r="10"
-          fill="#FFC83D"
-          stroke="#16161D"
+          fill="#c6a45a"
+          stroke="#252c29"
           strokeWidth="2.5"
         />
         <path
           d="M34 49H62"
-          stroke="#16161D"
+          stroke="#252c29"
           strokeWidth="2.5"
           strokeLinecap="round"
         />

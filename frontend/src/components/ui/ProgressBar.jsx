@@ -24,9 +24,9 @@ export default function ProgressBar({
         style={{
           height: "16px",
           backgroundColor: "var(--surface)",
-          border: "2px solid var(--ink)",
+          border: "var(--border-ink)",
           borderRadius: "999px",
-          boxShadow: "2px 2px 0 var(--ink)",
+          boxShadow: "none",
         }}
       >
         <div

@@ -58,7 +58,7 @@ Verified demo accounts all use **`password123`**:
 
 The seed command is idempotent and creates four quizzes with questions and example results. It resets demo passwords. For administration run `python manage.py createsuperuser` and open http://127.0.0.1:8000/admin/.
 
-New registrations require email verification. By default the **backend terminal prints the verification email and link**; open that link, then log in. Signed links expire after 24 hours. Resends have a 60-second cooldown. SMTP can be configured through `backend/.env` without code changes; see [backend environment examples](backend/.env.example).
+New registrations require email verification. By default the **backend terminal prints the verification email and link**; open that link, then log in. Signed links expire after 24 hours. Resends have a 60-second cooldown. SMTP can be configured through `backend/.env` without code changes; follow the [real email delivery setup and diagnostic commands](backend/README.md#make-verification-email-reach-real-users). `python manage.py check_email` explains the current mode; add `--to your-own-email@example.com` to send a diagnostic message.
 
 AI generation is optional. Set a server-only `GEMINI_API_KEY` and a supported `GEMINI_MODEL`, then restart Django. Without a key, `/api/features/` disables the generation button. The implementation calls Google's [generateContent REST API](https://ai.google.dev/api/generate-content); check [current model availability](https://ai.google.dev/gemini-api/docs/models) before choosing a model. Generated questions remain editable drafts until the teacher selects and saves them.
 

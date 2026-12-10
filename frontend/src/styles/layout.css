@@ -56,7 +56,7 @@ h3,
   font-size: 1.12rem;
 }
 .container {
-  width: min(100% - 32px, 1320px);
+  width: min(100% - 40px, 1200px);
   margin-inline: auto;
 }
 .row {
@@ -216,13 +216,13 @@ small {
   color: white;
 }
 .border {
-  border: 2px solid var(--ink);
+  border: var(--border-ink);
 }
 .border-top {
-  border-top: 2px solid var(--ink);
+  border-top: var(--border-ink);
 }
 .border-bottom {
-  border-bottom: 2px solid var(--ink);
+  border-bottom: var(--border-ink);
 }
 .border-0 {
   border: 0;
@@ -247,7 +247,7 @@ small {
   width: 100%;
   min-height: 48px;
   padding: 0.65rem 0.9rem;
-  border: 2px solid var(--ink);
+  border: var(--border-ink);
   border-radius: 12px;
   color: var(--ink);
   background: white;
@@ -289,7 +289,7 @@ input[type="radio"] {
 .table td,
 .table th {
   padding: 0.85rem;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: var(--border-ink);
   vertical-align: middle;
 }
 .table th {
@@ -305,7 +305,7 @@ input[type="radio"] {
 }
 .notification-panel {
   position: fixed;
-  top: 72px;
+  top: calc(var(--header-height) + 8px);
   left: 8px;
   right: 8px;
   max-height: 75vh;
@@ -318,7 +318,7 @@ input[type="radio"] {
   text-align: left;
   background: white;
   border: 0;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: var(--border-ink);
   padding: 12px 0;
   min-height: 48px;
 }
@@ -331,7 +331,7 @@ input[type="radio"] {
   height: 36px;
   display: grid;
   place-items: center;
-  border: 2px solid var(--ink);
+  border: var(--border-ink);
   border-radius: 50%;
   background: var(--sun);
   color: var(--ink);
@@ -349,7 +349,7 @@ input[type="radio"] {
   max-height: 180px;
   display: block;
   margin-block: 12px;
-  border: 2px solid var(--ink);
+  border: var(--border-ink);
   border-radius: 12px;
 }
 .quiz-cover {
@@ -1884,5 +1884,27 @@ input[type="radio"] {
 @media (min-width: 768px) {
   .align-items-md-end {
     align-items: flex-end;
+  }
+}
+
+/* Equal-width analytics columns, including rows with five summaries. */
+@media (min-width: 1200px) {
+  .row > .col-xl {
+    flex: 1 0 0%;
+    width: auto;
+  }
+}
+/* A percentage height plus sibling content makes a card overflow its row. */
+.row > :has(> .qf-card.h-100) {
+  display: flex;
+  flex-direction: column;
+}
+.row > * > .qf-card.h-100 {
+  height: auto;
+  flex: 1;
+}
+@media (max-width: 575px) {
+  .container {
+    width: calc(100% - 32px);
   }
 }

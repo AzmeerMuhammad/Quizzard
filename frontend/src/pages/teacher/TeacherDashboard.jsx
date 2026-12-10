@@ -69,7 +69,7 @@ export default function TeacherDashboard() {
 
   return (
     <PageShell showSidebar>
-      <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+      <div className="qf-page-heading d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
         <div>
           <Badge tone="lilac" className="mb-2">
             Teacher Studio
@@ -86,7 +86,7 @@ export default function TeacherDashboard() {
       <div className="row g-3 mb-4">
         <div className="col-12 col-sm-4">
           <Card tint="lilac" padding="p-4">
-            <div className="d-flex align-items-center justify-content-between mb-1">
+            <div className="qf-stat-label mb-1">
               <span className="small fw-bold text-body-secondary">
                 Total Quizzes
               </span>
@@ -100,7 +100,7 @@ export default function TeacherDashboard() {
 
         <div className="col-12 col-sm-4">
           <Card tint="sky" padding="p-4">
-            <div className="d-flex align-items-center justify-content-between mb-1">
+            <div className="qf-stat-label mb-1">
               <span className="small fw-bold text-body-secondary">
                 Total Attempts
               </span>
@@ -114,7 +114,7 @@ export default function TeacherDashboard() {
 
         <div className="col-12 col-sm-4">
           <Card tint="mint" padding="p-4">
-            <div className="d-flex align-items-center justify-content-between mb-1">
+            <div className="qf-stat-label mb-1">
               <span className="small fw-bold text-body-secondary">
                 Avg Score Across Quizzes
               </span>

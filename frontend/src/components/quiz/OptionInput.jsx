@@ -23,15 +23,13 @@ export default function OptionInput({
         aria-pressed={option.is_correct}
         className="d-inline-flex align-items-center justify-content-center flex-shrink-0"
         style={{
-          width: "44px",
-          height: "44px",
+          width: "48px",
+          height: "48px",
           backgroundColor: option.is_correct ? "var(--mint)" : "var(--surface)",
           color: "var(--ink)",
-          border: "2px solid var(--ink)",
+          border: "var(--border-ink)",
           borderRadius: "10px",
-          boxShadow: option.is_correct
-            ? "1px 1px 0 var(--ink)"
-            : "2px 2px 0 var(--ink)",
+          boxShadow: "none",
           cursor: disabled ? "not-allowed" : "pointer",
         }}
         title={option.is_correct ? "Correct answer" : "Set as correct answer"}

@@ -42,7 +42,7 @@ export default function Register() {
 
     setSubmitting(true);
     try {
-      await register({
+      const result = await register({
         name: name.trim(),
         email: email.trim(),
         password,
@@ -50,6 +50,11 @@ export default function Register() {
       });
       navigate("/check-inbox?email=" + encodeURIComponent(email.trim()), {
         replace: true,
+        state: {
+          emailDelivery: result.email_delivery || "sent",
+          sentAt: Date.now(),
+          message: result.detail,
+        },
       });
     } catch (err) {
       const msg = extractApiError(err, "Registration failed.");
@@ -79,7 +84,7 @@ export default function Register() {
               <div
                 role="alert"
                 className="p-3 mb-3 rounded-3 border border-2 border-dark fw-bold small"
-                style={{ backgroundColor: "#FFE5E6", color: "var(--rose)" }}
+                style={{ backgroundColor: "#f8e9eb", color: "var(--rose)" }}
               >
                 {errors.form}
               </div>
@@ -97,17 +102,7 @@ export default function Register() {
                       type="button"
                       onClick={() => setRole("student")}
                       aria-pressed={role === "student"}
-                      className="w-100 text-start p-3 rounded-4 border border-2 border-dark"
-                      style={{
-                        backgroundColor:
-                          role === "student" ? "var(--sky)" : "var(--surface)",
-                        boxShadow:
-                          role === "student"
-                            ? "2px 2px 0 var(--ink)"
-                            : "4px 4px 0 var(--ink)",
-                        transform:
-                          role === "student" ? "translate(2px, 2px)" : "none",
-                      }}
+                      className="qf-role-card w-100 text-start p-3 rounded-4"
                     >
                       <GraduationCap
                         size={26}
@@ -126,19 +121,7 @@ export default function Register() {
                       type="button"
                       onClick={() => setRole("teacher")}
                       aria-pressed={role === "teacher"}
-                      className="w-100 text-start p-3 rounded-4 border border-2 border-dark"
-                      style={{
-                        backgroundColor:
-                          role === "teacher"
-                            ? "var(--lilac)"
-                            : "var(--surface)",
-                        boxShadow:
-                          role === "teacher"
-                            ? "2px 2px 0 var(--ink)"
-                            : "4px 4px 0 var(--ink)",
-                        transform:
-                          role === "teacher" ? "translate(2px, 2px)" : "none",
-                      }}
+                      className="qf-role-card w-100 text-start p-3 rounded-4"
                     >
                       <UserCheck size={26} strokeWidth={2.3} className="mb-2" />
                       <div className="font-display fw-bold">Teacher</div>
@@ -156,6 +139,7 @@ export default function Register() {
                 </label>
                 <input
                   id="reg-name"
+                  autoComplete="name"
                   type="text"
                   className={`form-control ${errors.name ? "is-invalid" : ""}`}
                   placeholder="Alex Rivera"
@@ -175,6 +159,7 @@ export default function Register() {
                 </label>
                 <input
                   id="reg-email"
+                  autoComplete="email"
                   type="email"
                   className={`form-control ${errors.email ? "is-invalid" : ""}`}
                   placeholder="alex@university.edu"
@@ -197,6 +182,7 @@ export default function Register() {
                 </label>
                 <input
                   id="reg-password"
+                  autoComplete="new-password"
                   type="password"
                   className={`form-control ${errors.password ? "is-invalid" : ""}`}
                   placeholder="At least 6 characters"

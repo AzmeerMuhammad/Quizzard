@@ -1,62 +1,74 @@
 # Quizzard requirement audit and validation
 
-Validated on 2026-12-08 against the supplied `Quizzard.md`. This is remediation of an existing repository, so the original frontend-first implementation history cannot be reconstructed; the current work is grouped into backend, frontend/integration and documentation commits.
+Validated on **2026-12-10** against `Quizzard.md`, with the user's current minimalist design request taking precedence over the brief's earlier chunky borders, offset shadows and colorful panels. This is maintenance of the completed project; no original build phases or Git history were recreated.
 
-## Automated evidence
+## Current automated evidence
 
-- Django system check: passes.
-- Migration consistency check: no pending model changes; clean SQLite migrations installed.
-- File-backed SQLite suite: **18 tests pass**, including simultaneous start, autosave and submit on separate connections, one database attempt/answer, idempotent results and one submission notification.
-- Frontend lint and production build: pass.
-- Frontend adapter/mock and page-render suite: **39 checks pass** (18 page render smoke checks plus 21 API/mock assertions).
-- Live local HTTP integration: **28 HTTP/CORS checks pass**, plus assertions for simultaneous start/submit, register → verify → login, image URLs and multipart uploads, CSV import, notifications, saved-answer restore, grading, one-attempt enforcement, lazy expiry, recommendations, analytics and role denial. Temporary validation accounts/quizzes were cleaned up.
-- Dependency audit after updating React Router: zero reported vulnerabilities.
-- Static inspection: runtime source contains no prohibited CSS frameworks/preprocessors, Axios, external database configuration, payment code, or UI gradients.
-
-## Requirements implemented
-
-| Brief area | Implementation and evidence |
+| Check | Result |
 | --- | --- |
-| Authentication and roles | Token auth, verified registration, role guards, owner checks; backend tests and live HTTP flow |
-| Server timer | Absolute deadline, server clock offset, 5-second grace, saved-answer-only expiry; attempt tests and live expiry |
-| Re-attempt prevention | Unique database constraint and application check; concurrent SQLite and HTTP tests |
-| Teacher CRUD | Nested quiz/question/options validation, reorder UI, publication validation, owner isolation, historical edit locks |
-| Student flows | Catalog search/filter/sort, instructions, resume, answer queue, palette/flags, submit, result review/history |
-| Analytics | ORM aggregate totals, score distribution, question difficulty and sortable results; numeric assertions and charts |
-| Email verification | Signed 24-hour token, generic resend, database cooldown, unverified login blocked; expiry/tamper/cooldown tests |
-| Notifications | Publish/submit/expiry events, owned read endpoints, bell/panel/page, 15-second visibility-aware polling |
-| Uploads | Genuine image validation, UUID filenames, 2 MB limit, ownership, replacement/deletion cleanup, avatar/cover/question UI |
-| CSV | BOM/CRLF/quoted-field parsing, preview and errors, 200-row/1 MB bounds, atomic import with rollback tests |
-| AI generation | Server-only Gemini request, configurable model, 20-second timeout, strict draft serializer, ten/hour throttle, hidden without key |
-| Recommendations | Rule-based weak-subject/novelty/recency ranking, open/unattempted filter, focus-area chart, aggregate difficulty thresholds |
-| Stack and styling | React 18, Router, Fetch, hand-written mobile-first CSS, Django/DRF, SQLite only |
-| Submission docs | Setup, verified demo credentials, env examples, architecture/ER diagrams, viva notes, screenshot checklist, team placeholders |
+| Django system checks | Pass |
+| Migration consistency | No pending model changes |
+| File-backed SQLite tests | **27 tests pass**, including concurrent start/save/submit, grading, timer expiry, role/owner permissions and optional features |
+| Email regressions | Both roles register, use the token from the captured email, verify and log in; failed SMTP/timeout/zero-message sends preserve the account and release cooldown; malformed tokens return 400; configuration diagnostics tested |
+| Frontend | Lint, **50 adapter/mock/render checks**, and production build pass |
+| Frontend regressions | All 18 pages render; card padding precedence and all five quiz status action routes checked; recommendation reason belongs inside an intrinsic-height card |
+| Running local app | **28 HTTP smoke checks pass**: demo login for both roles, own profile, notifications, catalog, recommendations, statistics, teacher analytics, role denial, anonymous denial, CORS and SPA fallback routes |
+| Styling inspection | No CSS gradients or prohibited framework imports; Fetch stays inside the shared API client |
+| Palette contrast | Primary button 7.81:1, body text 13.32:1, secondary text 5.14:1, error badge 5.33:1 (the checked pairs exceed WCAG AA for normal text) |
+| Git patch hygiene | No whitespace errors; no credentials added |
 
-## Remaining manual/external validation
+The HTTP smoke run used existing demo accounts and did not create/change quizzes or attempts. The production build still reports Vite's advisory about the existing 538 kB Recharts vendor chunk; it builds successfully.
 
-These are deliberately **not** claimed as completed:
+## Corrections made
 
-- Real browser interaction and visual checks at **360, 768, 1024 and 1440 px**. The browser tool returned “The browser access host is unavailable.” Page-render tests cannot verify layout, keyboard interaction, focus trapping, polling visibility transitions or animations in a browser.
-- Live Gemini generation needs the student's server-side API key and an available model. Success, malformed response, missing key, roles and throttling are covered with mocked HTTP calls; no live paid call was made.
-- Real SMTP delivery needs SMTP configuration. Console email and verification behavior are tested; the live integration used signed verification tokens generated for its disposable accounts.
-- Add the requested real screenshots and replace the two team-name placeholders before submission. The brief explicitly reserves screenshot capture for the student.
-- Previous hosted database records have **not** been imported. The app now exclusively uses its local seeded SQLite database.
+- Recommendation cards previously combined a separate reason paragraph with a card at `height: 100%`, extending the card below its column. Reasons now live inside the card, with flexible columns and intrinsic card height.
+- `Card` previously emitted competing default/caller padding classes; the CSS source order could defeat `p-0` or `p-3`. Explicit caller padding now wins.
+- Added the missing equal-width `col-xl` layout for the five analytics summaries. Aligned dashboard stat labels, wrapped action rows and long subjects, and made desktop result tables horizontally scroll when needed.
+- Simplified the visual system: natural off-white `#f8f7f3`, white surfaces, solid green actions, muted semantic badges, fine borders and consistent typography. Removed offset shadows, decorative card rotations/lifts, and duplicate sidebar navigation from workspace pages. Mobile tabs remain available.
+- The quiz toolbar now uses the actual responsive header height. Page entrance transforms were removed, so fixed dialogs are not positioned inside transformed page containers.
+- Registration now reports whether mail was accepted, failed or printed to the console. SMTP failure no longer crashes registration after saving the account. Failed sends release their cooldown, and existing accounts can recover through resend. Unverified users still cannot log in; generic resend responses preserve account privacy.
+- Added SSL support, a bounded SMTP timeout, and `manage.py check_email` with an opt-in `--to` delivery test. Verification links normalize the configured frontend URL. Inbox/verification pages show sending, cooldown, missing-token, delivery-failure and success states clearly.
+
+## Brief coverage
+
+| Brief area | Current evidence |
+| --- | --- |
+| Auth, roles, protected routing | Backend permission tests, frontend route structure, live login and role denial |
+| Teacher CRUD and validation | Nested quiz/question serializers and existing CRUD/owner/historical-lock tests |
+| One attempt, server timer, grading | Database unique constraint, transactional services, file-backed concurrency and timer tests |
+| Student catalog, resume, review/history | Mock adapter workflow checks, page renders, existing attempt tests and live read endpoints |
+| Analytics | Numeric backend tests, chart components and live teacher endpoints |
+| Email verification | Signed 24-hour links, idempotent verify, cooldown/expiry/tampering and delivery-recovery tests |
+| Notifications | Publication/submission/expiry tests, owner isolation, short polling, live list/count |
+| Image uploads and CSV | Existing real-image/size/ownership/cleanup and atomic CSV validation tests |
+| AI and recommendations | Mocked Gemini responses/errors/throttle; rule-based recommendation and difficulty tests; live recommendation endpoint |
+| Stack | React 18, Router, native Fetch, hand-written CSS, Django/DRF and SQLite retained |
+| Submission materials | Existing READMEs, ER/architecture notes and screenshot checklist retained; SMTP instructions expanded |
+
+## External checks that remain
+
+- **Browser rendering at 360, 768, 1024 and 1440 px is unverified.** The CUA browser tool returned “The browser access host is unavailable.” Source fixes and render tests cannot establish actual visual appearance, lack of every possible overlap, keyboard interaction, focus behavior or mobile scrolling. No screenshots were fabricated.
+- **Real inbox delivery is unverified.** `manage.py check_email` confirms the current setup is console mode with a local frontend URL. Configure SMTP credentials, an authorized sender and the public frontend URL, restart Django, and send a diagnostic message. Instructions: [backend email setup](backend/README.md#make-verification-email-reach-real-users).
+- Live Gemini generation still requires a configured server key and an available model. Automated tests mock its HTTP responses; no live paid call was made.
+- Team names and the requested submission screenshots remain the student's placeholders. No public deployment or Git push was performed.
 
 ## Repeatable checks
 
 ```bash
 cd backend
-python manage.py check
-python manage.py makemigrations --check --dry-run
-python manage.py test --settings=config.test_settings --noinput
+.venv/bin/python manage.py check
+.venv/bin/python manage.py makemigrations --check --dry-run
+.venv/bin/python manage.py test --settings=config.test_settings --noinput
+.venv/bin/python manage.py check_email
 ```
+
+The file-backed test database defaults to `/tmp/quizzard-test.sqlite3`; `QUIZZARD_TEST_DB` can select another disposable path. Tests use captured email, not real recipients.
 
 ```bash
 cd frontend
 npm run lint
 npm run test
 npm run build
-npm audit
 ```
 
-The production build may report a chart vendor chunk above Vite's recommended size; it builds successfully. No deployment was requested or performed. Local media and SQLite data are ignored by Git.
+For a real email test after configuring `.env`, run `python manage.py check_email --to your-own-email@example.com` from an activated backend environment. Provider acceptance still requires checking the actual inbox/spam folder and provider delivery logs.

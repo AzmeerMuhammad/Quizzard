@@ -29,14 +29,13 @@ export default function FocusAreas() {
   }, []);
   return (
     <section className="my-4">
-      <h2>Recommended for you</h2>
+      <h2 className="h4 mb-3">Recommended for you</h2>
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p role="status">Finding quizzes…</p>}
       <div className="row g-3">
-        {data?.recommended_quizzes.map((quiz, i) => (
-          <div key={quiz.id} className="col-12 col-md-6">
-            <p className="small fw-bold">{quiz.reason}</p>
-            <QuizCard quiz={quiz} index={i} />
+        {data?.recommended_quizzes.map((quiz) => (
+          <div key={quiz.id} className="col-12 col-md-6 quiz-grid-item">
+            <QuizCard quiz={quiz} reason={quiz.reason} />
           </div>
         ))}
       </div>
@@ -47,7 +46,7 @@ export default function FocusAreas() {
         <h2 className="h4">Focus areas</h2>
         {data?.focus_areas.length > 0 ? (
           <>
-            <p>Your weakest subject is highlighted in coral.</p>
+            <p>Your lowest-scoring subject is highlighted.</p>
             <div style={{ height: 260 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.focus_areas}>
@@ -58,7 +57,7 @@ export default function FocusAreas() {
                     {data.focus_areas.map((row, i) => (
                       <Cell
                         key={row.subject}
-                        fill={i === 0 ? "#FF6B4A" : "#2F5BFF"}
+                        fill={i === 0 ? "#a76c48" : "#285b4b"}
                       />
                     ))}
                   </Bar>

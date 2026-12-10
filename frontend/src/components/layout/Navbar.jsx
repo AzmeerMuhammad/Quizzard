@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import Badge from "../ui/Badge";
 import Button from "../ui/Button";
 
 export default function Navbar() {
@@ -30,7 +29,7 @@ export default function Navbar() {
 
   const teacherLinks = [
     { to: "/teacher", label: "Overview", icon: LayoutDashboard, end: true },
-    { to: "/teacher/quizzes", label: "My Quizzes", icon: BookOpen },
+    { to: "/teacher/quizzes", label: "My Quizzes", icon: BookOpen, end: true },
     { to: "/teacher/quizzes/new", label: "Builder", icon: PlusCircle },
   ];
 
@@ -43,11 +42,8 @@ export default function Navbar() {
 
   return (
     <>
-      <header
-        className="sticky-top border-bottom border-2 border-dark"
-        style={{ backgroundColor: "var(--surface)", zIndex: 1030 }}
-      >
-        <div className="container py-2 py-md-3 d-flex align-items-center justify-content-between gap-2">
+      <header className="sticky-top qf-header">
+        <div className="container qf-header-inner d-flex align-items-center justify-content-between gap-2">
           <Link
             to={
               isAuthenticated
@@ -56,24 +52,12 @@ export default function Navbar() {
                   : "/student"
                 : "/"
             }
-            className="d-flex align-items-center gap-2 text-decoration-none text-dark"
+            className="qf-brand"
           >
-            <span
-              className="d-inline-flex align-items-center justify-content-center"
-              style={{
-                width: "38px",
-                height: "38px",
-                backgroundColor: "var(--sun)",
-                border: "2px solid var(--ink)",
-                borderRadius: "10px",
-                boxShadow: "2px 2px 0 var(--ink)",
-              }}
-            >
-              <Zap size={20} strokeWidth={2.5} color="var(--ink)" />
+            <span className="qf-brand-mark">
+              <Zap size={19} strokeWidth={2} />
             </span>
-            <span className="font-display fw-bold fs-4 tracking-tight">
-              Quizzard
-            </span>
+            <span className="qf-brand-name">Quizzard</span>
           </Link>
 
           {isAuthenticated && (
@@ -89,9 +73,7 @@ export default function Navbar() {
                     to={item.to}
                     end={item.end}
                     className={({ isActive }) =>
-                      `qf-btn qf-btn-sm text-decoration-none ${
-                        isActive ? "qf-btn-sun" : "qf-btn-surface"
-                      }`
+                      `qf-btn qf-btn-sm qf-nav-link ${isActive ? "active" : ""}`
                     }
                   >
                     <Icon size={16} />
@@ -102,7 +84,7 @@ export default function Navbar() {
             </nav>
           )}
 
-          <div className="d-flex align-items-center gap-2">
+          <div className="qf-header-actions d-flex align-items-center gap-2">
             {isAuthenticated ? (
               <>
                 <NotificationBell />
@@ -117,17 +99,6 @@ export default function Navbar() {
                     user.name?.slice(0, 1)
                   )}
                 </Link>
-                <div className="d-none d-xl-flex align-items-center gap-2">
-                  <Badge tone={user?.role === "teacher" ? "lilac" : "sky"}>
-                    {user?.role === "teacher" ? "Teacher" : "Student"}
-                  </Badge>
-                  <span
-                    className="small fw-bold text-truncate"
-                    style={{ maxWidth: "140px" }}
-                  >
-                    {user?.name}
-                  </span>
-                </div>
                 <Button
                   variant="surface"
                   size="sm"

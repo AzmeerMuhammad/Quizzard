@@ -59,13 +59,13 @@ export default function StudentDashboard() {
 
   return (
     <PageShell showSidebar>
-      <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+      <div className="qf-page-heading d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
         <div>
           <Badge tone="sky" className="mb-2">
-            Student Hub
+            Your learning
           </Badge>
           <h1 className="h2 m-0">
-            Hey {user?.name?.split(" ")[0] || "there"}, ready for a challenge?
+            Welcome back, {user?.name?.split(" ")[0] || "there"}
           </h1>
         </div>
         <Link to="/student/quizzes" className="qf-btn qf-btn-primary">
@@ -74,12 +74,11 @@ export default function StudentDashboard() {
         </Link>
       </div>
 
-      <FocusAreas />
       {/* Stat / Streak Chips */}
       <div className="row g-3 mb-4">
         <div className="col-6 col-xl-3">
           <Card tint="paper" padding="p-3">
-            <div className="d-flex align-items-center justify-content-between mb-1">
+            <div className="qf-stat-label mb-1">
               <span className="small fw-bold text-body-secondary">
                 Quizzes Taken
               </span>
@@ -92,7 +91,7 @@ export default function StudentDashboard() {
         </div>
         <div className="col-6 col-xl-3">
           <Card tint="sky" padding="p-3">
-            <div className="d-flex align-items-center justify-content-between mb-1">
+            <div className="qf-stat-label mb-1">
               <span className="small fw-bold text-body-secondary">
                 Average Score
               </span>
@@ -105,7 +104,7 @@ export default function StudentDashboard() {
         </div>
         <div className="col-6 col-xl-3">
           <Card tint="mint" padding="p-3">
-            <div className="d-flex align-items-center justify-content-between mb-1">
+            <div className="qf-stat-label mb-1">
               <span className="small fw-bold text-body-secondary">
                 Best Score
               </span>
@@ -118,7 +117,7 @@ export default function StudentDashboard() {
         </div>
         <div className="col-6 col-xl-3">
           <Card tint="sun" padding="p-3">
-            <div className="d-flex align-items-center justify-content-between mb-1">
+            <div className="qf-stat-label mb-1">
               <span className="small fw-bold text-body-secondary">
                 Pass Streak
               </span>
@@ -134,7 +133,7 @@ export default function StudentDashboard() {
       {/* Available Quizzes Preview */}
       <section className="mb-4">
         <div className="d-flex align-items-center justify-content-between mb-3">
-          <h2 className="h4 m-0">Available Right Now</h2>
+          <h2 className="h4 m-0">Available quizzes</h2>
           <Link to="/student/quizzes" className="small fw-bold">
             See all ({quizzes.length})
           </Link>
@@ -154,15 +153,16 @@ export default function StudentDashboard() {
           />
         ) : (
           <div className="row g-3">
-            {availablePreview.map((quiz, idx) => (
-              <div className="col-12 col-md-6" key={quiz.id}>
-                <QuizCard quiz={quiz} index={idx} />
+            {availablePreview.map((quiz) => (
+              <div className="col-12 col-md-6 quiz-grid-item" key={quiz.id}>
+                <QuizCard quiz={quiz} />
               </div>
             ))}
           </div>
         )}
       </section>
 
+      <FocusAreas />
       {/* Recent Results */}
       <section>
         <div className="d-flex align-items-center justify-content-between mb-3">

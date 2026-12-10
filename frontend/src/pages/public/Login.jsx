@@ -80,7 +80,7 @@ export default function Login() {
               <div
                 role="alert"
                 className="p-3 mb-3 rounded-3 border border-2 border-dark fw-bold small"
-                style={{ backgroundColor: "#FFE5E6", color: "var(--rose)" }}
+                style={{ backgroundColor: "#f8e9eb", color: "var(--rose)" }}
               >
                 {errors.form}
               </div>
@@ -94,7 +94,11 @@ export default function Login() {
                     try {
                       await resendVerification(email);
                       navigate(
-                        "/check-inbox?email=" + encodeURIComponent(email),
+                        "/check-inbox?email=" +
+                          encodeURIComponent(email.trim()),
+                        {
+                          state: { emailDelivery: "sent", sentAt: Date.now() },
+                        },
                       );
                     } catch (error) {
                       showToast(error.message, "error");

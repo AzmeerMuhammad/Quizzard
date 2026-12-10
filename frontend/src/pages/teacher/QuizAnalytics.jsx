@@ -214,7 +214,7 @@ export default function QuizAnalytics() {
                 </div>
               </div>
 
-              <div className="d-none d-md-block qf-card overflow-hidden">
+              <div className="d-none d-md-block qf-card table-responsive">
                 <table className="table align-middle m-0">
                   <thead style={{ backgroundColor: "var(--paper)" }}>
                     <tr className="border-bottom border-2 border-dark">

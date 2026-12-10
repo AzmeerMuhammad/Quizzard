@@ -17,9 +17,16 @@ class RegisterView(APIView):
         serializer = RegisterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
-        send_verification(user)
+        delivery = send_verification(user)
         return Response(
-            {"detail": "Check your email for a verification link."},
+            {
+                "detail": (
+                    "Your account was created, but we could not send the verification email. Please try resending."
+                    if delivery == "failed"
+                    else "Check your email for a verification link."
+                ),
+                "email_delivery": delivery,
+            },
             status=status.HTTP_201_CREATED,
         )
 
@@ -78,9 +85,14 @@ class VerifyEmailView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        token = request.data.get("token")
+        if not isinstance(token, str) or not token:
+            return Response(
+                {"detail": "Verification link is missing or invalid."}, status=400
+            )
         try:
             payload = signing.loads(
-                request.data.get("token", ""), salt="email-verify", max_age=86400
+                token, salt="email-verify", max_age=86400
             )
             user = User.objects.get(pk=payload["uid"])
         except (
@@ -89,6 +101,7 @@ class VerifyEmailView(APIView):
             KeyError,
             TypeError,
             ValueError,
+            AttributeError,
         ):
             return Response(
                 {"detail": "Verification link is invalid or expired."}, status=400
@@ -108,5 +121,5 @@ class ResendVerificationView(APIView):
         if user and not user.email_verified:
             send_verification(user)
         return Response(
-            {"detail": "If verification is needed, an email has been sent."}
+            {"detail": "If this account needs verification, we have requested an email. Check your inbox and spam folder. If it does not arrive, contact the site administrator."}
         )

@@ -123,7 +123,7 @@ export default function QuestionEditor({
       </div>
 
       <div className="d-flex flex-column gap-2">
-        <div className="d-flex justify-content-between align-items-center">
+        <div className="d-flex flex-wrap gap-2 justify-content-between align-items-center">
           <span className="small fw-bold text-body-secondary">
             Options (click letter button to mark the 1 correct answer)
           </span>

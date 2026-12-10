@@ -52,7 +52,7 @@ export default function ResultPage() {
         particleCount: 80,
         spread: 68,
         origin: { y: 0.6 },
-        colors: ["#2F5BFF", "#FFC83D", "#2BB594", "#FF6B4A"],
+        colors: ["#285b4b", "#c6a45a", "#6f987d", "#a76c48"],
       });
     }
 
@@ -188,8 +188,8 @@ export default function ResultPage() {
                     const isRight = opt.is_correct;
 
                     let bg = "var(--surface)";
-                    if (isRight) bg = "#D7F5ED";
-                    else if (isSelected && !isRight) bg = "#FFE5E6";
+                    if (isRight) bg = "#e5f1e9";
+                    else if (isSelected && !isRight) bg = "#f8e9eb";
 
                     return (
                       <div

@@ -147,3 +147,37 @@ erDiagram
 | POST | `/api/notifications/read-all/` | Mark all own notifications read |
 
 Image endpoints accept multipart `file`. AI generation returns `{questions: [{question,options,correct_index,marks}]}` drafts without saving them. Recommendations are heuristic rules, not a trained model. Image files and SQLite records are local and ignored by Git.
+
+## Make verification email reach real users
+
+The supplied configuration uses Django's **console backend**. It prints a link in the backend terminal; it does not send a message to anyone's inbox. For a local demo, register, open the printed `/verify-email?token=...` link, then log in.
+
+For real delivery, edit `backend/.env` using the SMTP credentials supplied by your email provider:
+
+```dotenv
+EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+EMAIL_HOST=smtp.your-provider.example
+EMAIL_PORT=587
+EMAIL_HOST_USER=your-smtp-username
+EMAIL_HOST_PASSWORD=your-smtp-password
+EMAIL_USE_TLS=true
+EMAIL_USE_SSL=false
+EMAIL_TIMEOUT=15
+DEFAULT_FROM_EMAIL=Quizzard <verified-sender@your-domain.example>
+FRONTEND_URL=https://your-public-frontend.example
+```
+
+Replace the example values; no SMTP provider is configured automatically. Use the provider's SMTP password/API credential (or an app password if required), and authorize the sender/domain with that provider. If the provider specifies implicit TLS on port 465 instead, set `EMAIL_PORT=465`, `EMAIL_USE_TLS=false`, and `EMAIL_USE_SSL=true`. Never enable both TLS settings. Django documents these options in its [email backend guide](https://docs.djangoproject.com/en/5.2/topics/email/#smtp-backend).
+
+Restart Django after editing `.env`, then run from `backend/`:
+
+```bash
+.venv/bin/python manage.py check_email
+.venv/bin/python manage.py check_email --to your-own-email@example.com
+```
+
+The first command checks configuration without sending mail. The second sends one diagnostic message to the address you provide. Acceptance by SMTP does not guarantee inbox placement; also check spam and your provider's delivery logs. Keep these credentials on the backend and out of Git and frontend variables.
+
+`FRONTEND_URL` must be the **frontend origin**, without `/verify-email`, a path or query string. `localhost` works only on the same computer. For other users, use a publicly reachable frontend with SPA fallback routing for `/verify-email`, point its `VITE_API_URL` at the reachable backend, set `VITE_USE_MOCK=false`, and allow that frontend origin in backend `CORS_ALLOWED_ORIGINS`. Build/restart Vite after changing its environment. Keep a stable private `SECRET_KEY`: changing it invalidates links already issued.
+
+After fixing configuration, use **Resend verification email** on the login/inbox page for accounts that already exist; they do not need to register again. Links expire after 24 hours. A successful send has a 60-second cooldown. Failed delivery preserves the account and releases that send's cooldown, while unverified users still cannot log in. Resend responses remain generic to avoid exposing whether an address is registered. Delivery failures are recorded as a configuration error in the server logs without credentials or verification links.

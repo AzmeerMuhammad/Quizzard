@@ -17,37 +17,37 @@ export default function ScoreDistribution({ data = [] }) {
           margin={{ top: 10, right: 12, left: -16, bottom: 8 }}
         >
           <CartesianGrid
-            stroke="#D8CFC0"
+            stroke="#dedfd8"
             strokeDasharray="3 3"
             vertical={false}
           />
           <XAxis
             dataKey="range"
             tick={{
-              fill: "#16161D",
+              fill: "#252c29",
               fontSize: 11,
               fontFamily: "JetBrains Mono",
             }}
-            axisLine={{ stroke: "#16161D", strokeWidth: 2 }}
+            axisLine={{ stroke: "#252c29", strokeWidth: 1 }}
             tickLine={false}
           />
           <YAxis
             allowDecimals={false}
             tick={{
-              fill: "#16161D",
+              fill: "#252c29",
               fontSize: 12,
               fontFamily: "JetBrains Mono",
             }}
-            axisLine={{ stroke: "#16161D", strokeWidth: 2 }}
+            axisLine={{ stroke: "#252c29", strokeWidth: 1 }}
             tickLine={false}
           />
           <Tooltip
-            cursor={{ fill: "#CFE0FF" }}
+            cursor={{ fill: "#edf2ef" }}
             contentStyle={{
               backgroundColor: "#FFFFFF",
-              border: "2px solid #16161D",
+              border: "1px solid #dedfd8",
               borderRadius: "10px",
-              boxShadow: "3px 3px 0 #16161D",
+              boxShadow: "none",
               fontFamily: "DM Sans",
               fontWeight: 600,
             }}
@@ -56,8 +56,8 @@ export default function ScoreDistribution({ data = [] }) {
           />
           <Bar
             dataKey="count"
-            fill="#2F5BFF"
-            stroke="#16161D"
+            fill="#285b4b"
+            stroke="#dedfd8"
             strokeWidth={2}
             radius={[6, 6, 0, 0]}
           />

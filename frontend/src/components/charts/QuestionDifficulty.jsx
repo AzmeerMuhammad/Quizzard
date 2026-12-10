@@ -23,38 +23,38 @@ export default function QuestionDifficulty({ data = [] }) {
           margin={{ top: 10, right: 12, left: -12, bottom: 8 }}
         >
           <CartesianGrid
-            stroke="#D8CFC0"
+            stroke="#dedfd8"
             strokeDasharray="3 3"
             vertical={false}
           />
           <XAxis
             dataKey="label"
             tick={{
-              fill: "#16161D",
+              fill: "#252c29",
               fontSize: 12,
               fontFamily: "JetBrains Mono",
             }}
-            axisLine={{ stroke: "#16161D", strokeWidth: 2 }}
+            axisLine={{ stroke: "#252c29", strokeWidth: 1 }}
             tickLine={false}
           />
           <YAxis
             domain={[0, 100]}
             unit="%"
             tick={{
-              fill: "#16161D",
+              fill: "#252c29",
               fontSize: 11,
               fontFamily: "JetBrains Mono",
             }}
-            axisLine={{ stroke: "#16161D", strokeWidth: 2 }}
+            axisLine={{ stroke: "#252c29", strokeWidth: 1 }}
             tickLine={false}
           />
           <Tooltip
-            cursor={{ fill: "#FFD9CC" }}
+            cursor={{ fill: "#f4eee6" }}
             contentStyle={{
               backgroundColor: "#FFFFFF",
-              border: "2px solid #16161D",
+              border: "1px solid #dedfd8",
               borderRadius: "10px",
-              boxShadow: "3px 3px 0 #16161D",
+              boxShadow: "none",
               fontFamily: "DM Sans",
               fontWeight: 600,
               maxWidth: "280px",
@@ -65,17 +65,17 @@ export default function QuestionDifficulty({ data = [] }) {
           />
           <Bar
             dataKey="percent_correct"
-            stroke="#16161D"
+            stroke="#dedfd8"
             strokeWidth={2}
             radius={[6, 6, 0, 0]}
           >
             {chartData.map((entry, idx) => {
               const fill =
                 entry.percent_correct >= 70
-                  ? "#2BB594"
+                  ? "#6f987d"
                   : entry.percent_correct >= 40
-                    ? "#FFC83D"
-                    : "#E5484D";
+                    ? "#c6a45a"
+                    : "#ad3443";
               return <Cell key={entry.question_id || idx} fill={fill} />;
             })}
           </Bar>
